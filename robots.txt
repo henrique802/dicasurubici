@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /
+Sitemap: https://reserveurubici.com.br/sitemap.xml
