@@ -121,7 +121,7 @@ def page(path,title,desc,body,schema=None,og=None):
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/portal.css">{ld}</head><body>
 <div class="topbar"><div class="wrap"><span>{DATA} · Urubici, Serra Catarinense (SC)</span><span><a href="/guia/#roteiro">Roteiro personalizado</a><a href="/gastronomia/">Cupom de desconto</a></span></div></div>
 <div class="mast"><a href="/"><div class="logo">Dicas <i>Urubici</i></div></a><p>Turismo e serviço na Serra Catarinense</p></div>
-<nav class="main"><div class="wrap"><a href="/">Início</a><a href="/noticias/">Notícias</a><a href="/eventos/">Agenda</a><a href="/atrativos/">Atrativos</a><a href="/gastronomia/">Onde comer</a><a href="/guia/#ficar">Onde ficar</a><a href="/guia/#levar">O que levar</a><a href="/observatorio/">Observatório</a></div></nav>
+<nav class="main"><div class="wrap"><a href="/">Início</a><a href="/noticias/">Notícias</a><a href="/eventos/">Agenda</a><a href="/atrativos/">Atrativos</a><a href="/gastronomia/">Onde comer</a><a href="/como-chegar/">Como chegar</a><a href="/guia/#ficar">Onde ficar</a><a href="/guia/#levar">O que levar</a><a href="/observatorio/">Observatório</a></div></nav>
 <main><div class="wrap">{body}</div></main>
 <footer><div class="wrap"><h4>Dicas Urubici</h4><p>Valores, horários e regras conferidos em {CONF} nas fontes oficiais e sujeitos a mudança: confirme antes de ir. Alguns links são de afiliado: o Dicas pode receber comissão, sem custo extra para você. A Serra Bela Eco Pousada pertence ao criador do Dicas.</p><p style="margin-top:8px">Fotos de atrativos: Wikimedia Commons, licenças CC BY e CC BY-SA, com autoria em cada legenda. Fotos de eventos: divulgação dos organizadores e do portal urubici.com.br.</p></div></footer><script src="/t.js"></script></body></html>'''
     full=os.path.join(OUT,path);os.makedirs(os.path.dirname(full),exist_ok=True);open(full,"w").write(t)
@@ -243,6 +243,20 @@ f'<p class="kick">Notícias</p><h1 class="pg">Notícias de Urubici</h1><p class=
 f'<div class="box"><h2>Serra do Corvo Branco</h2><p>A inauguração da obra na SC-370 está marcada para 19 de dezembro de 2026, com mais de 90% da pavimentação pronta.</p><a class="more" href="/atrativos/serra-do-corvo-branco/">Veja como visitar →</a></div>'
 f'<div class="sec"><div class="row3">{"".join(ncard(n) for n in NEWS)}</div></div>')
 urls.append("noticias/")
+
+CH=[("Florianópolis","174 km","2h49","Pela BR-101 e BR-282, passando por Santo Amaro da Imperatriz, Rancho Queimado e Alfredo Wagner."),("Lages","112 km","1h42","Rota mais curta para quem vem do planalto ou do interior de SC."),("Porto Alegre","434 km","6h03","Rota mais rápida começa pela BR-101."),("Curitiba","455 km","6h24","Rota mais rápida pelo litoral e depois sobe a serra.")]
+rows="".join(f"<tr><td><b>{a}</b></td><td>{b}</td><td>{c}</td><td>{e(d)}</td></tr>" for a,b,c,d in CH)
+cb=f'''<article class="art"><p class="kick">Planeje</p><h1>Como chegar a Urubici</h1><p class="lead2">Urubici fica na Serra Catarinense. A maioria dos visitantes vem de carro, saindo de Florianópolis ou de Lages.</p>
+<div class="by">Distâncias e tempos pela rota de carro mais rápida, calculados em 29/11/2026. Com trânsito, chuva ou neblina na serra, o tempo muda.</div>
+{fig("hero","Vista da serra em Urubici",1400,eager=True)}
+<h2>Distância de carro</h2>
+<table class="tbl" style="width:100%;border-collapse:collapse;margin:10px 0"><tr><th style="text-align:left">De</th><th style="text-align:left">Distância</th><th style="text-align:left">Tempo</th><th style="text-align:left">Caminho</th></tr>{rows}</table>
+<p class="mini">Fonte: rotas calculadas em mapa online em 29/11/2026. O caminho citado para Florianópolis vem do guia Hotéis e Pousadas Brasil; confira no GPS antes de sair.</p>
+<h2>De avião</h2><p>O aeroporto de Florianópolis (FLN) é o que tem mais voos para quem vem de longe. De lá são cerca de 3 horas de carro até Urubici, com aluguel de carro no aeroporto.</p>
+<h2>Dicas de estrada</h2><ul><li>Na serra há curvas, neblina e chuva: saia com tempo e abasteça antes de subir.</li><li>A Serra do Corvo Branco (SC-370) está em obra de pavimentação. A inauguração está prevista para 19 de dezembro de 2026: <a href="/atrativos/serra-do-corvo-branco/">veja a situação</a>.</li><li>O sinal de celular falha em trechos: baixe o mapa offline.</li></ul>
+<div class="box"><h2>Já sabe quando vem?</h2><p>Veja onde ficar e monte o roteiro.</p><a class="more" href="/guia/#ficar">Onde ficar →</a> &nbsp; <a class="more" href="/guia/#roteiro">Roteiro →</a></div></article>'''
+page("como-chegar/index.html","Como chegar a Urubici: distância e tempo de carro | Dicas Urubici","Distância e tempo de carro de Florianópolis, Lages, Porto Alegre e Curitiba até Urubici, com dicas de estrada.",cb)
+urls.append("como-chegar/")
 open(os.path.join(OUT,"sitemap.xml"),"w").write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+"".join(f"<url><loc>{SITE}/{u}</loc></url>" for u in urls)+"</urlset>")
 open(os.path.join(OUT,"robots.txt"),"w").write("User-agent: *\n"+("Disallow: /\n" if NOINDEX else "Allow: /\n")+f"Sitemap: {SITE}/sitemap.xml\n")
 print(len(urls),"urls")
