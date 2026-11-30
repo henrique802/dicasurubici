@@ -166,6 +166,11 @@ def page(path,title,desc,body,schema=None,og=None):
 {HEAD}
 <main><div class="wrap">{body}</div></main>
 <footer><div class="wrap"><h4>Dicas Urubici</h4><p>Valores, horários e regras conferidos em {CONF} nas fontes oficiais e sujeitos a mudança: confirme antes de ir. Alguns links são de afiliado: o Dicas pode receber comissão, sem custo extra para você. A Serra Bela Eco Pousada pertence ao criador do Dicas.</p><p style="margin-top:8px">Fotos de atrativos: Wikimedia Commons, licenças CC BY e CC BY-SA, com autoria em cada legenda. Fotos de eventos: divulgação dos organizadores e do portal urubici.com.br.</p></div></footer><script src="/t.js"></script></body></html>'''
+    # Guia pago ainda nao lancado: links viram "em breve" (sem clique) e as paginas do guia ficam fora do Google
+    if path.startswith("guia/") and 'name="robots"' not in t: t=t.replace('<meta name="description"','<meta name="robots" content="noindex"><meta name="description"',1)
+    t=t.replace("GUIA · acesso pago","GUIA").replace("GUIA · ACESSO PAGO","GUIA · EM BREVE").replace("ÁREA DO GUIA · EXEMPLO DE COMO FICA PARA QUEM ASSINA","ÁREA DO GUIA · EM BREVE")
+    t=re.sub(r'<a([^>]*?)href="[^"]*/guia/[^"]*"([^>]*)>(.*?)</a>',lambda m:'<span'+m.group(1)+m.group(2)+'>'+m.group(3).replace(" →","").replace("→","").strip()+' · em breve</span>',t,flags=re.S)
+    t=t.replace("estão no Guia.","estarão no Guia, que chega em breve.").replace("ficam no Guia","ficarão no Guia (em breve)")
     full=os.path.join(OUT,path);os.makedirs(os.path.dirname(full),exist_ok=True);open(full,"w").write(t)
 
 os.makedirs(OUT,exist_ok=True);open(os.path.join(OUT,"portal.css"),"w").write(CSS)
@@ -395,6 +400,7 @@ nb=f"""<article class="art"><p class="kick">Obras · Estrada</p><h1>Corvo Branco
 <p class="mini">Fontes: <a rel="noopener" target="_blank" href="{GOV}">Governo de SC, Notícias SC, 20/11/2026</a> · <a rel="noopener" target="_blank" href="{NSC}">NSC Total, 24/11/2026</a> · <a rel="noopener" target="_blank" href="https://edsonvarela.com.br/geral/sergio-reis-inaugura-corvo-branco/">Edson Varela</a>. Foto: Wikimedia Commons, com crédito na legenda.</p></article>"""
 page("noticias/inauguracao-serra-do-corvo-branco/index.html","Corvo Branco: o que se sabe sobre a inauguração de 19 de dezembro | Dicas Urubici","Pavimentação da SC-370 passou de 90%. Inauguração marcada para 19/12/2026, com fatos e fontes do Governo de SC e da NSC Total.",nb,None,pu("serra-do-corvo-branco",1200))
 urls.append("noticias/inauguracao-serra-do-corvo-branco/")
+urls=[u for u in urls if not u.startswith("guia/")]
 open(os.path.join(OUT,"sitemap.xml"),"w").write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+"".join(f"<url><loc>{SITE}/{u}</loc></url>" for u in urls)+"</urlset>")
 open(os.path.join(OUT,"robots.txt"),"w").write("User-agent: *\n"+("Disallow: /\n" if NOINDEX else "Allow: /\n")+f"Sitemap: {SITE}/sitemap.xml\n")
 print(len(urls),"urls")
