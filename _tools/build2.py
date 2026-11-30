@@ -201,6 +201,16 @@ def ev_img(u):
     return next((v for k,v in EXT.items() if u.endswith(k)),None)
 def dia(d): return d[8:10].lstrip("0") or d[8:10], MESES[int(d[5:7])-1][:3].upper()
 
+# ---------- cameras ao vivo (Parque Altos da Serra do Corvo Branco, com autorizacao) ----------
+CAMV="0d7916ba-db88-466c-bad1-75d0a5ddf931"
+def camblock(s):
+    if s!="serra-do-corvo-branco": return ""
+    f=lambda i,t:f'<div><p class="mini"><b>{t}</b></p><div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;background:#111"><iframe src="https://itechvision.ai/embed/video/{CAMV}/{i}" title="{t}" loading="lazy" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;border:0"></iframe></div></div>'
+    return ('<div class="box" id="cameras"><h2>Como está agora: câmeras ao vivo</h2>'
+      '<p>Duas câmeras do Parque Altos da Serra do Corvo Branco, no alto da serra. O parque não abre com chuva ou neblina forte: veja o tempo antes de subir.</p>'
+      '<div class="row3" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">'+f("85d0a8fd-a440-41ec-81a9-2970d2c28083","Câmera 1")+f("e2c99c59-475c-4a67-abf2-0f40b45d5415","Câmera 2")+'</div>'
+      '<p class="mini">Imagens do Parque Altos da Serra do Corvo Branco, exibidas com autorização. Se a imagem não carregar, veja no <a rel="noopener" target="_blank" href="https://altoscorvobranco.com.br/">site do parque</a>.</p></div>')
+
 # ---------- paginas de atrativos ----------
 cards=""
 for s,n,pr,det,fonte,coord,res in A:
@@ -213,7 +223,7 @@ for s,n,pr,det,fonte,coord,res in A:
 {fig(s,n,1400,eager=True) if has else ''}{gal(s)}
 <dl><dt>Entrada</dt><dd>{e(pr)}</dd>{basic(s)}<dt>Fonte oficial</dt><dd>{e(fonte)}</dd><dt>Conferido em</dt><dd>{CONF}</dd></dl>
 <p>{ticket}<a class="btn sec" target="_blank" rel="noopener" href="{gmaps(n)}">Ver no Google Maps</a></p>
-{LOCK(s,n)}
+{camblock(s)}{LOCK(s,n)}
 <div class="box"><h2>Onde dormir perto</h2><p>Pousadas de Urubici com preço e datas disponíveis.</p><a class="more" href="/guia/#ficar">Ver pousadas →</a></div>
 <div class="box"><h2>Monte seu roteiro</h2><p>Quer isso encaixado nos dias que você tem?</p><a class="more" href="/guia/#roteiro">Ver roteiro personalizado →</a></div>
 <p class="mini">Preços mudam. Se algo estiver diferente, confirme na fonte oficial acima.</p></article>'''
@@ -291,7 +301,7 @@ home=f'''<div class="lead-grid"><div class="lead"><span class="kick">Estrada · 
 <h1><a style="text-decoration:none" href="/atrativos/serra-do-corvo-branco/">Serra do Corvo Branco tem mais de 90% da pavimentação pronta</a></h1>
 <p class="deck">A inauguração da obra na SC-370 está marcada para 19 de dezembro de 2026. O trânsito deve reabrir nas próximas semanas, segundo o governo de Santa Catarina.</p>
 {fig("serra-do-corvo-branco","Serra do Corvo Branco, entre Urubici e Grão-Pará",1400,eager=True)}
-<p style="margin-top:10px"><a class="more" href="/atrativos/serra-do-corvo-branco/">Veja como visitar →</a></p></div>
+<p style="margin-top:10px"><a class="more" href="/atrativos/serra-do-corvo-branco/">Veja como visitar →</a> &nbsp; <a class="more" href="/atrativos/serra-do-corvo-branco/#cameras">Câmeras ao vivo →</a></p></div>
 <aside class="side"><h2>Agenda</h2><ul class="ag">{agenda}</ul><p style="margin-top:10px"><a class="more" href="/eventos/">Agenda completa →</a></p></aside></div>
 <section class="sec"><div class="band"><span class="kick">Dados do turismo · Observatório</span><h2 style="margin:6px 0"><a style="text-decoration:none" href="/observatorio/">Quase 1 em cada 4 empresas de Urubici é de turismo</a></h2><p>São 560 empresas com atividade principal no setor, de 2.397 no município. A hospedagem lidera, com 324. Fonte: Receita Federal (CNPJ), lida em 28/11/2026.</p><p style="margin-top:8px"><a class="more" href="/observatorio/">Ver os dados →</a></p></div></section>
 <section class="sec"><div class="sec-h"><h2>Em destaque na agenda</h2><a class="more" href="/eventos/">Todos os eventos →</a></div><div class="row3">{stories}</div></section>
