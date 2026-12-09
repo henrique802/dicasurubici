@@ -7,6 +7,7 @@
  "resumo": "Um dos pontos mais frios do Brasil, famoso pelo visual do litoral nos dias limpos.",
  "coord": "-28.1250,-49.4744",
  "basico": {
+  "Agendamento": "Obrigatório online no ICMBio, 1 formulário por veículo; vagas abrem cerca de 1 semana antes (fim de semana: a partir de segunda, 8h30).",
   "Horário": "Mirante das 8h às 18h",
   "Onde retirar o ingresso": "Sede do Parque Nacional, Av. Pedro Bernardo Warmling, 1542 (o mirante fica em outro local)",
   "Telefone": "(49) 3278-4994 (Parque Nacional São Joaquim)"
@@ -17,11 +18,11 @@
   "Esforço": "Leve a moderado"
  },
  "fontes": {
-  "site": "https://www.gov.br/icmbio/pt-br",
+  "site": "https://www.gov.br/icmbio/pt-br/assuntos/unidade-de-conservacao/unidades-de-biomas/mata-atlantica/lista-de-ucs/parna-de-sao-joaquim/agendamento/agendamento-de-visitas",
   "instagram": "",
   "google_maps": "https://www.google.com/maps?q=-28.1250,-49.4744",
   "google_meu_negocio": ""
  },
- "conferido": "01/12/2026",
+ "conferido": "09/12/2026",
  "mudancas": []
 }
