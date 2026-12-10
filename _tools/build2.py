@@ -681,7 +681,9 @@ cq=f'''<article class="art"><p class="kick">Planeje</p><h1>Com quem ir a Urubici
 <div class="box"><h2>Quer o roteiro pronto?</h2><p>O Guia pago traz a ordem das visitas, o que juntar no mesmo dia e o plano B para dia de chuva.</p><a class="more" href="/pre-venda/">Ver o Guia →</a></div></article>'''
 page("com-quem-ir/index.html","Com quem ir a Urubici: casal, família, 60+ e amigos | Dicas Urubici","Atrativos de Urubici para casal, família com crianças, viagem 60+ e amigos: descontos, regras e cuidados conferidos nas fontes oficiais.",cq)
 urls.append("com-quem-ir/")
-open(os.path.join(OUT,"sitemap.xml"),"w").write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+"".join(f"<url><loc>{SITE}/{u}</loc><lastmod>{iso(lm(u+'index.html'))}</lastmod></url>" for u in dict.fromkeys(urls) if not u.startswith("guia/"))+"</urlset>")
+# páginas escritas à mão (build2 não gera): lastmod = data de conferência escrita na própria página. Ao editar uma delas, atualizar aqui, no JSON-LD e no rodapé.
+MANUAL={"links/":"03/12/2026","noticias/inauguracao-serra-do-corvo-branco/":"30/11/2026","o-que-fazer-em-urubici/1-dia/":"20/11/2026","o-que-fazer-em-urubici/2-dias/":"20/11/2026","o-que-fazer-em-urubici/3-dias/":"20/11/2026","o-que-fazer-em-urubici/a-noite/":"20/11/2026","o-que-fazer-em-urubici/com-chuva/":"20/11/2026"}
+open(os.path.join(OUT,"sitemap.xml"),"w").write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+"".join(f"<url><loc>{SITE}/{u}</loc><lastmod>{iso(MANUAL.get(u) or lm(u+'index.html'))}</lastmod></url>" for u in dict.fromkeys(urls+list(MANUAL)) if not u.startswith("guia/"))+"</urlset>")
 open(os.path.join(OUT,"robots.txt"),"w").write("User-agent: *\n"+("Disallow: /\n" if NOINDEX else "Allow: /\n")+f"Sitemap: {SITE}/sitemap.xml\n")
 print(len(urls),"urls")
 
