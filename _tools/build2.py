@@ -88,13 +88,17 @@ def faq_atrativo(s,n,pr,fonte,coord,conf):
     hor="" if hor.lower().startswith("em análise") else dot(hor)
     p0=pr.strip().rstrip(".")
     gratis=pr.strip().lower().startswith("grátis")
-    preco=("A visita é gratuita." if gratis else f"O valor ainda não está confirmado (verificado em {conf})."+(f" {re.sub('^valor não confirmado[:.]?\\s*','',p0,flags=re.I)}." if re.sub('^valor não confirmado[:.]?\\s*','',p0,flags=re.I) not in ("",p0) else "")+" Confirme com o atrativo antes de ir." if re.search("não confirmado|em análise",pr,re.I)
+    preco=("Entrada gratuita." if gratis else f"O valor ainda não está confirmado (verificado em {conf})."+(f" {re.sub('^valor não confirmado[:.]?\\s*','',p0,flags=re.I)}." if re.sub('^valor não confirmado[:.]?\\s*','',p0,flags=re.I) not in ("",p0) else "")+" Confirme com o atrativo antes de ir." if re.search("não confirmado|em análise",pr,re.I)
            else f"Entrada: {p0}. Conferido em {conf}; preços mudam, confirme na fonte oficial antes de ir.")
+    pet=_sent(todo,r"\bpets?\b"); agend=_sent(todo,r"agend|reserv")
+    if s=="morro-da-igreja":
+        pet="Não pode levar pets nem drones."
+        agend="Sim. A reserva é obrigatória e só pelo site do ICMBio: um formulário por veículo, uma data e um turno (manhã ou tarde). Telefone e WhatsApp não reservam."
     q=[(f"Quanto custa entrar em {n}?",preco),
        (f"Qual o horário de {n}?"," ".join(x for x in (hor,exc(s)) if x)),
        (f"Como chegar a {n}?",f"{n} fica em Urubici, SC (coordenadas {coord}). Use o botão Ver no Google Maps desta página para traçar a rota." if coord else ""),
-       (f"Precisa agendar ou reservar para visitar {n}?",_sent(todo,r"agend|reserv")),
-       (f"Pode levar pet em {n}?",_sent(todo,r"\bpets?\b")),
+       (f"Precisa agendar ou reservar para visitar {n}?",agend),
+       (f"Pode levar pet em {n}?",pet),
        ("" if gratis else f"Quando as informações de {n} foram conferidas?","" if gratis else f"Em {conf}. Fonte: {fonte}.")]
     return faq(q)
 
