@@ -46,7 +46,7 @@ def crumbs(path,title):
     parts=path.replace("index.html","").strip("/").split("/")
     it=[("Início",SITE+"/")]
     it.append((SECN.get(parts[0],parts[0]),f"{SITE}/{parts[0]}/"))
-    if len(parts)==2: it.append((title.split(": preço e horário")[0],f"{SITE}/{parts[0]}/{parts[1]}/"))
+    if len(parts)==2: it.append((title.split(": ")[0],f"{SITE}/{parts[0]}/{parts[1]}/"))
     return {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":i+1,"name":n,"item":u} for i,(n,u) in enumerate(it)]}
 def faq(items):
     """items: [(pergunta, resposta em texto simples)]. Devolve (html visível, nó FAQPage espelhando o mesmo texto)."""
@@ -87,14 +87,15 @@ def faq_atrativo(s,n,pr,fonte,coord,conf):
     hor=B.get("Horário","")
     hor="" if hor.lower().startswith("em análise") else dot(hor)
     p0=pr.strip().rstrip(".")
-    preco=(f"O valor ainda não está confirmado (verificado em {conf})."+(f" {re.sub('^valor não confirmado[:.]?\\s*','',p0,flags=re.I)}." if re.sub('^valor não confirmado[:.]?\\s*','',p0,flags=re.I) not in ("",p0) else "")+" Confirme com o atrativo antes de ir." if re.search("não confirmado|em análise",pr,re.I)
+    gratis=pr.strip().lower().startswith("grátis")
+    preco=("A visita é gratuita." if gratis else f"O valor ainda não está confirmado (verificado em {conf})."+(f" {re.sub('^valor não confirmado[:.]?\\s*','',p0,flags=re.I)}." if re.sub('^valor não confirmado[:.]?\\s*','',p0,flags=re.I) not in ("",p0) else "")+" Confirme com o atrativo antes de ir." if re.search("não confirmado|em análise",pr,re.I)
            else f"Entrada: {p0}. Conferido em {conf}; preços mudam, confirme na fonte oficial antes de ir.")
     q=[(f"Quanto custa entrar em {n}?",preco),
        (f"Qual o horário de {n}?"," ".join(x for x in (hor,exc(s)) if x)),
        (f"Como chegar a {n}?",f"{n} fica em Urubici, SC (coordenadas {coord}). Use o botão Ver no Google Maps desta página para traçar a rota." if coord else ""),
        (f"Precisa agendar ou reservar para visitar {n}?",_sent(todo,r"agend|reserv")),
        (f"Pode levar pet em {n}?",_sent(todo,r"\bpets?\b")),
-       (f"Quando as informações de {n} foram conferidas?",f"Em {conf}. Fonte: {fonte}.")]
+       ("" if gratis else f"Quando as informações de {n} foram conferidas?","" if gratis else f"Em {conf}. Fonte: {fonte}.")]
     return faq(q)
 
 # ---------- fotos (Wikimedia Commons, licencas livres; credito obrigatorio) ----------
@@ -403,19 +404,23 @@ for s,n,pr,det,fonte,coord,res in A:
         '<p>A visita ao Morro da Igreja é <b>gratuita</b>, mas a <b>reserva é obrigatória</b> e só pelo sistema de agendamento do ICMBio. É <b>um formulário por veículo</b>, escolhendo <b>uma data e um turno</b> (manhã ou tarde): se reservar uma segunda vez, a segunda reserva é cancelada.</p>'
         '<p>Depois de reservar, retire o <b>ingresso físico</b> na sede do Parque Nacional, na Av. Pedro Bernardo Warmling, 1542, em Urubici, antes de subir. Telefone e WhatsApp não fazem reserva.</p>'
         '<p><a class="btn" target="_blank" rel="noopener" href="https://www.gov.br/icmbio/pt-br/assuntos/unidade-de-conservacao/unidades-de-biomas/mata-atlantica/lista-de-ucs/parna-de-sao-joaquim/agendamento/agendamento-de-visitas">Agendar no site oficial do ICMBio</a> <a class="btn sec" target="_blank" rel="noopener" href="https://maps.app.goo.gl/sKshf6C6FZsxydgd6?g_st=ic">Ver no Google Maps</a></p>'
-        '<p class="mini">Fonte: ICMBio, página de agendamento atualizada em 25/12/2026, conferida em 27/12/2026.</p></div>')
+        '<p class="mini">Fonte: ICMBio, página oficial de agendamento.</p></div>')
+    gratis=pr.strip().lower().startswith("grátis")
+    by_a=f"Por {AUTOR_NOME} · Fonte: {srclinks(s,fonte)}" if gratis else f"Por {AUTOR_NOME} · Informações conferidas em {conf_a} · Fonte: {srclinks(s,fonte)}"
+    conf_dl="" if gratis else f"<dt>Conferido em</dt><dd>{CONF_S.get(s,CONF)}</dd>"
+    mini_a="" if gratis else '<p class="mini">Preços mudam. Se algo estiver diferente, confirme na fonte oficial acima.</p>'
     body=f'''<article class="art"><p class="kick"><a href="/{BASE}/" style="text-decoration:none">{BNOME}</a></p><h1>{e(n)}</h1><p class="lead2">{e(res)}</p>
-<div class="by">Por {AUTOR_NOME} · Informações conferidas em {conf_a} · Fonte: {srclinks(s,fonte)}</div>
+<div class="by">{by_a}</div>
 {morro_h}
 {fig(s,n,1400,eager=True) if has else ''}{gal(s)}
-<dl><dt>Entrada</dt><dd>{e(pr)}</dd>{basic(s)}<dt>Fonte oficial</dt><dd>{srclinks(s,fonte)}</dd><dt>Conferido em</dt><dd>{CONF_S.get(s,CONF)}</dd></dl>{MUDBOX(s)}
+<dl><dt>Entrada</dt><dd>{e(pr)}</dd>{basic(s)}<dt>Fonte oficial</dt><dd>{srclinks(s,fonte)}</dd>{conf_dl}</dl>{MUDBOX(s)}
 <p>{ticket}<a class="btn sec" target="_blank" rel="noopener" href="{(FONTES.get(s) or {}).get('google_maps') if s=='morro-da-igreja' and (FONTES.get(s) or {}).get('google_maps') else gmaps(n)}">Ver no Google Maps</a></p>
 {faq_h}
 {LOCK(s,n)}
 {rel_h}
 <div class="box"><h2>Onde dormir perto</h2><p>Pousadas de Urubici com preço e datas disponíveis.</p><a class="more" href="/pre-venda/">Ver pousadas →</a></div>
 <div class="box"><h2>Monte seu roteiro</h2><p>Quer isso encaixado nos dias que você tem?</p><a class="more" href="/pre-venda/">Ver roteiro personalizado →</a></div>
-<p class="mini">Preços mudam. Se algo estiver diferente, confirme na fonte oficial acima.</p></article>'''
+{mini_a}</article>'''
     hor=dot(BASIC.get(s,{}).get("Horário",""))
     hor="" if hor.lower().startswith("em análise") else hor
     sa=[u for u in (FONTES.get(s,{}).get("site"),FONTES.get(s,{}).get("instagram")) if u]
@@ -425,19 +430,19 @@ for s,n,pr,det,fonte,coord,res in A:
         **({"isAccessibleForFree":True} if pr.lower().startswith("grátis") else {}),
         **({"image":pu(s,1200)} if has else {}),**({"sameAs":sa} if sa else {})}
     sch=[ta]+([faq_n] if faq_n else [])
-    page(f"{BASE}/{s}/index.html",f"{n}: preço e horário | Dicas Urubici",f"{n} em Urubici: entrada {pr}. Regras e horários conferidos em {CONF_S.get(s,CONF)}.",body,sch,pu(s,1200) if has else None)
+    page(f"{BASE}/{s}/index.html",f"{n}: visita gratuita e horário | Dicas Urubici" if gratis else f"{n}: preço e horário | Dicas Urubici",f"{n} em Urubici: visita gratuita. Veja como funciona, regras e horário." if gratis else f"{n} em Urubici: entrada {pr}. Regras e horários conferidos em {CONF_S.get(s,CONF)}.",body,sch,pu(s,1200) if has else None)
     urls.append(f"{BASE}/{s}/")
     rota={"morro-da-igreja":1,"cascata-veu-de-noiva":1,"gruta-nossa-senhora-de-lourdes":1,"serra-do-corvo-branco":1,"altos-do-corvo-branco":1,"cascata-do-avencal-parque-mundo-novo":2,"eco-parque-cachoeira-papua":2,"guardiao-do-avencal":2,"salto-de-pendulo":2,"morro-do-campestre":2,"abrigo-1500-cachoeira-rio-dos-bugres":3}.get(s)
     rtxt={1:"Rota 1 do Guia: Morro da Igreja, Véu de Noiva, Gruta Nossa Senhora de Lourdes, Serra do Corvo Branco e Altos do Corvo Branco.",2:"Rota 2 do Guia: Guardião do Avencal, Parque Mundo Novo (Avencal), Eco Parque Cachoeira do Papuã e Morro do Campestre.",3:"Rota 3 do Guia: Abrigo 1500 (Cachoeira Rio dos Bugres), em rota própria.",None:""}[rota]
     gb=f'''<div class="gr">ÁREA DO GUIA · EXEMPLO DE COMO FICA PARA QUEM ASSINA · <a href="/pre-venda/">Conhecer o Guia</a></div>
 <article class="art"><p class="kick"><span class="tag" style="background:#ffd60a;color:#111;padding:3px 8px;font-size:11px">GUIA · EM BREVE</span></p><h1>{e(n)}: dicas do Guia</h1><p class="lead2">{e(res)}</p>
-<div class="by">Dados conferidos em {CONF} · Fonte: {e(fonte)}</div>
+<div class="by">{"Fonte: "+e(fonte) if gratis else f"Dados conferidos em {CONF} · Fonte: {e(fonte)}"}</div>
 {fig(s,n,1400,eager=True) if has else ''}{gal(s)}
 {ficha(s,pr,rota)}
 <h2>Regras e horários</h2><p>{e(det)}</p>
 <h2>Encaixe no roteiro</h2><p>{e(rtxt)}</p>
 <p>{ticket}<a class="btn sec" target="_blank" rel="noopener" href="https://www.google.com/maps?q={lat},{lon}">Ver no mapa</a><a class="btn sec" href="/{BASE}/{s}/">Voltar à página do portal</a></p>
-<p class="mini">Exemplo de página do Guia. Preços mudam: confirme na fonte oficial ({e(fonte)}).</p></article>'''
+<p class="mini">Exemplo de página do Guia.{" Visita gratuita." if gratis else f" Preços mudam: confirme na fonte oficial ({e(fonte)})."}</p></article>'''
     page(f"guia/{s}/index.html",f"{n}: dicas do Guia | Dicas Urubici",f"{n} em Urubici: exemplo da ficha do Guia Dicas Urubici, com regras, horário e encaixe no roteiro. Fonte: {fonte}.",gb)
     urls.append(f"guia/{s}/")
     ph=f'<span class="ph">{thumb(s,n)}</span>' if has else f'<span class="ph nophoto">{e(n[0])}</span>'
