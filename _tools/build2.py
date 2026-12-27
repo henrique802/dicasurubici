@@ -165,10 +165,8 @@ for _f in sorted(_glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file_
     BASIC[_s]=_d.get("basico",{}); FK[_s]=_d.get("ficha",{})
     CONF_S[_s]=_d.get("conferido",CONF); MUD[_s]=_d.get("mudancas",[]); FONTES[_s]=_d.get("fontes",{})
 def MUDBOX(s):
-    m=MUD.get(s) or []
-    if not m: return ""
-    li="".join(f"<li><b>{e(x['data'])}</b>: {e(x['texto'])}</li>" for x in m[:5])
-    return f'<div class="box"><h2 style="margin-top:0">O que mudou</h2><ul style="margin-left:20px">{li}</ul></div>'
+    # Historico de mudancas fica so no JSON (registro interno), nao aparece para o visitante.
+    return ""
 def basic(s):
     d=BASIC.get(s,{});o=""
     for k,v in d.items():
@@ -404,14 +402,14 @@ for s,n,pr,det,fonte,coord,res in A:
         '<p><b>Ano Novo:</b> as reservas para 01, 02 e 03/01/2027 abrem na segunda, 28/12/2026, após as 8h30, no site do ICMBio.</p>'
         '<p>A visita ao Morro da Igreja é <b>gratuita</b>, mas a <b>reserva é obrigatória</b> e só pelo sistema de agendamento do ICMBio. É <b>um formulário por veículo</b>, escolhendo <b>uma data e um turno</b> (manhã ou tarde): se reservar uma segunda vez, a segunda reserva é cancelada.</p>'
         '<p>Depois de reservar, retire o <b>ingresso físico</b> na sede do Parque Nacional, na Av. Pedro Bernardo Warmling, 1542, em Urubici, antes de subir. Telefone e WhatsApp não fazem reserva.</p>'
-        '<p><a class="btn" target="_blank" rel="noopener" href="https://www.gov.br/icmbio/pt-br/assuntos/unidade-de-conservacao/unidades-de-biomas/mata-atlantica/lista-de-ucs/parna-de-sao-joaquim/agendamento/agendamento-de-visitas">Agendar no site oficial do ICMBio</a></p>'
+        '<p><a class="btn" target="_blank" rel="noopener" href="https://www.gov.br/icmbio/pt-br/assuntos/unidade-de-conservacao/unidades-de-biomas/mata-atlantica/lista-de-ucs/parna-de-sao-joaquim/agendamento/agendamento-de-visitas">Agendar no site oficial do ICMBio</a> <a class="btn sec" target="_blank" rel="noopener" href="https://maps.app.goo.gl/sKshf6C6FZsxydgd6?g_st=ic">Ver no Google Maps</a></p>'
         '<p class="mini">Fonte: ICMBio, página de agendamento atualizada em 25/12/2026, conferida em 27/12/2026.</p></div>')
     body=f'''<article class="art"><p class="kick"><a href="/{BASE}/" style="text-decoration:none">{BNOME}</a></p><h1>{e(n)}</h1><p class="lead2">{e(res)}</p>
 <div class="by">Por {AUTOR_NOME} · Informações conferidas em {conf_a} · Fonte: {srclinks(s,fonte)}</div>
 {morro_h}
 {fig(s,n,1400,eager=True) if has else ''}{gal(s)}
 <dl><dt>Entrada</dt><dd>{e(pr)}</dd>{basic(s)}<dt>Fonte oficial</dt><dd>{srclinks(s,fonte)}</dd><dt>Conferido em</dt><dd>{CONF_S.get(s,CONF)}</dd></dl>{MUDBOX(s)}
-<p>{ticket}<a class="btn sec" target="_blank" rel="noopener" href="{gmaps(n)}">Ver no Google Maps</a></p>
+<p>{ticket}<a class="btn sec" target="_blank" rel="noopener" href="{(FONTES.get(s) or {}).get('google_maps') if s=='morro-da-igreja' and (FONTES.get(s) or {}).get('google_maps') else gmaps(n)}">Ver no Google Maps</a></p>
 {faq_h}
 {LOCK(s,n)}
 {rel_h}
