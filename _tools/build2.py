@@ -30,7 +30,7 @@ AUTOR={"@type":"Organization","name":AUTOR_NOME,"url":SITE}
 ORG_ID=SITE+"/#org"; WEB_ID=SITE+"/#website"
 def iso(d): return f"{d[6:10]}-{d[3:5]}-{d[0:2]}"   # dd/mm/aaaa -> aaaa-mm-dd
 def _mx(ds): return max(ds,key=iso)
-FIXOS={"":"21/12/2026","noticias/":"20/12/2026","eventos/":"21/12/2026","gastronomia/":"13/12/2026","observatorio/":"30/11/2026","como-chegar/":"29/11/2026","sem-sinal/":"01/12/2026","utilidades/":"02/12/2026","privacidade/":"05/12/2026","pre-venda/":"01/12/2026","com-quem-ir/":"14/12/2026"}
+FIXOS={"eventos/":"21/12/2026","gastronomia/":"13/12/2026","observatorio/":"30/11/2026","como-chegar/":"29/11/2026","sem-sinal/":"01/12/2026","utilidades/":"02/12/2026","privacidade/":"05/12/2026","pre-venda/":"01/12/2026","com-quem-ir/":"14/12/2026"}
 def lm(path):
     """Data da última conferência/atualização do conteúdo da página (a mesma que aparece escrita nela)."""
     p=path.replace("index.html","")
@@ -56,7 +56,7 @@ def faq(items):
     return h,{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in items]}
 def dot(x):
     x=(x or "").strip()
-    return x if not x or x[-1] in ".!?)" else x+"."
+    return x if not x or x[-1] in ".!?" else x+"."
 def _sent(txt,pat):
     ss=[t.strip() for t in re.split(r"(?<=[.!?])\s+",txt or "") if re.search(pat,t,re.I)]
     return " ".join(dot(t) for t in ss)
@@ -89,17 +89,16 @@ def faq_atrativo(s,n,pr,fonte,coord,conf):
     p0=pr.strip().rstrip(".")
     gratis=pr.strip().lower().startswith("grátis")
     preco=("Entrada gratuita." if gratis else f"O valor ainda não está confirmado (verificado em {conf})."+(f" {re.sub('^valor não confirmado[:.]?\\s*','',p0,flags=re.I)}." if re.sub('^valor não confirmado[:.]?\\s*','',p0,flags=re.I) not in ("",p0) else "")+" Confirme com o atrativo antes de ir." if re.search("não confirmado|em análise",pr,re.I)
-           else f"Entrada: {p0}. Conferido em {conf}; preços mudam, confirme na fonte oficial antes de ir.")
+           else f"Entrada: {p0}. Confirme o valor atual na fonte oficial antes de ir.")
     pet=_sent(todo,r"\bpets?\b"); agend=_sent(todo,r"agend|reserv")
     if s=="morro-da-igreja":
         pet="Não pode levar pets nem drones."
         agend="Sim. A reserva é obrigatória e só pelo site do ICMBio: um formulário por veículo, uma data e um turno (manhã ou tarde). Telefone e WhatsApp não reservam."
     q=[(f"Quanto custa entrar em {n}?",preco),
        (f"Qual o horário de {n}?"," ".join(x for x in (hor,exc(s)) if x)),
-       (f"Como chegar a {n}?",f"{n} fica em Urubici, SC (coordenadas {coord}). Use o botão Ver no Google Maps desta página para traçar a rota." if coord else ""),
+       (f"Como chegar a {n}?",f"{n} fica em Urubici, SC. Use o botão Ver no Google Maps desta página para traçar a rota." if coord else ""),
        (f"Precisa agendar ou reservar para visitar {n}?",agend),
-       (f"Pode levar pet em {n}?",pet),
-       ("" if gratis else f"Quando as informações de {n} foram conferidas?","" if gratis else f"Em {conf}. Fonte: {fonte}.")]
+       (f"Pode levar pet em {n}?",pet)]
     return faq(q)
 
 # ---------- fotos (Wikimedia Commons, licencas livres; credito obrigatorio) ----------
@@ -205,7 +204,7 @@ DET={a[0]:a[3] for a in A}
 
 CSS="""
 .pgrid{width:min(1100px,calc(100vw - 32px));position:relative;left:50%;transform:translateX(-50%);display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}.pgrid .box{margin:0;padding:12px;font-size:.88rem}.pgrid .box h2{font-size:1.05rem}.pgrid .fig{margin:0 0 8px}.art .pgrid .fig img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}.pgrid .box{display:flex;flex-direction:column}.pgrid .box h2{min-height:2.6em;margin:0 0 8px;line-height:1.25}.pgrid dl{font-size:.8rem;display:block;margin:10px 0;padding:8px 0}.pgrid dt{margin:8px 0 2px;font-size:.68rem}.pgrid dd{margin:0;overflow-wrap:anywhere}.pgrid .btn{display:block;text-align:center;margin:8px 0 4px}.pgrid .box>p:has(.btn){margin:auto 0 6px}.pgrid .mini{font-size:.72rem;line-height:1.4}.pgrid .box>p.mini:last-child{min-height:5.6em;margin-bottom:0}@media(max-width:1000px){.pgrid{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.pgrid{grid-template-columns:1fr}}
-:root{--ink:#111;--paper:#fff;--soft:#f7f5ef;--line:#e3e0d5;--g:#111;--gl:#fff3b0;--mut:#5d5b54;--y:#ffd60a}
+:root{--ink:#1c2a22;--paper:#fdfbf6;--soft:#f3efe3;--line:#e3ddd0;--g:#123d2c;--gl:#e8f0ea;--mut:#5a6b60;--y:#f5c542}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Inter,system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
 a{color:inherit}.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
@@ -249,7 +248,7 @@ main{padding:28px 0 56px}
 dl{display:grid;grid-template-columns:150px 1fr;align-items:baseline;gap:10px 16px;margin:22px 0;border-top:3px solid var(--ink);border-bottom:1px solid var(--line);padding:16px 0}dt{margin:0;line-height:1.4;color:var(--mut);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
 .box{background:var(--soft);border-left:5px solid var(--g);padding:16px 20px;margin:22px 0}.box h2{margin:0 0 6px!important;font-size:22px!important}
 .btn{display:inline-block;background:var(--ink);color:#fff;padding:10px 18px;font-weight:700;font-size:14px;text-decoration:none;margin:6px 8px 0 0}.btn:hover{background:var(--g)}
-.gbar{background:#111;color:#fff;border-bottom:4px solid #ffd60a}.gw{max-width:1100px;margin:0 auto;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.gbrand{font:800 24px "Playfair Display",serif;color:#fff;text-decoration:none}.gbrand i{font-style:normal;color:#ffd60a}.gbrand span{font:800 10px Inter,sans-serif;letter-spacing:.1em;background:#ffd60a;color:#111;padding:3px 7px;margin-left:10px;vertical-align:middle}.gback{color:#fff;font:600 14px Inter,sans-serif;text-decoration:none;border:1px solid rgba(255,255,255,.5);padding:7px 12px}.gback:hover{background:#ffd60a;color:#111}.lock{border:2px solid #111;background:#fff8d6;padding:16px 18px;margin:18px 0}.lock h2{margin:0 0 6px;font-size:20px}.lock ul{margin:8px 0 12px 18px}.lock li{color:#777;filter:blur(3.5px);user-select:none}.lock .tag,.gr .tag{display:inline-block;background:#ffd60a;color:#111;font:800 11px Inter;letter-spacing:.08em;padding:3px 8px;margin-bottom:8px}.gr{background:#111;color:#fff;text-align:center;padding:10px;font:700 13px Inter;letter-spacing:.04em}.gr a{color:#ffd60a}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}@media(max-width:700px){.two{grid-template-columns:1fr}}.two>div{border:1px solid #ccc;padding:14px 16px}.two .g{border:2px solid #111}
+.gbar{background:#123d2c;color:#fff;border-bottom:4px solid #f5c542}.gw{max-width:1100px;margin:0 auto;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.gbrand{font:800 24px "Playfair Display",serif;color:#fff;text-decoration:none}.gbrand i{font-style:normal;color:#f5c542}.gbrand span{font:800 10px Inter,sans-serif;letter-spacing:.1em;background:#f5c542;color:#111;padding:3px 7px;margin-left:10px;vertical-align:middle}.gback{color:#fff;font:600 14px Inter,sans-serif;text-decoration:none;border:1px solid rgba(255,255,255,.5);padding:7px 12px}.gback:hover{background:#f5c542;color:#111}.lock{border:2px solid #123d2c;background:#fbf6e9;padding:16px 18px;margin:18px 0}.lock h2{margin:0 0 6px;font-size:20px}.lock ul{margin:8px 0 12px 18px}.lock li{color:#777;filter:blur(3.5px);user-select:none}.lock .tag,.gr .tag{display:inline-block;background:#f5c542;color:#111;font:800 11px Inter;letter-spacing:.08em;padding:3px 8px;margin-bottom:8px}.gr{background:#123d2c;color:#fff;text-align:center;padding:10px;font:700 13px Inter;letter-spacing:.04em}.gr a{color:#f5c542}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}@media(max-width:700px){.two{grid-template-columns:1fr}}.two>div{border:1px solid #ccc;padding:14px 16px}.two .g{border:2px solid #123d2c}
 .btn.sec{background:transparent;color:var(--ink);border:2px solid var(--ink)}.btn.sec:hover{background:var(--ink);color:#fff}
 .mini{color:var(--mut);font-size:13px}.lead{font-size:19px;color:#333}
 h1.pg{font-size:clamp(32px,5vw,50px);margin:6px 0 10px}
@@ -262,13 +261,13 @@ footer{background:var(--ink);color:#bbb;padding:30px 0;font-size:12.5px;line-hei
 @media(max-width:900px){.lead-grid{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,1fr)}.row3{grid-template-columns:1fr}.nums{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.ev{grid-template-columns:1fr}}
 @media(max-width:560px){dl{grid-template-columns:1fr}.nums div{border-bottom:1px solid var(--line)}}
 /* identidade Dicas Urubici: preto e amarelo, fundo claro */
-:root{--ink:#111;--paper:#fff;--soft:#f7f5ef;--line:#e3e0d5;--g:#111;--gl:#fff3b0;--mut:#5d5b54;--y:#ffd60a}
+:root{--ink:#1c2a22;--paper:#fdfbf6;--soft:#f3efe3;--line:#e3ddd0;--g:#123d2c;--gl:#e8f0ea;--mut:#5a6b60;--y:#f5c542}
 body{background:#fff}
-nav.main{background:#fff;border-top-color:#111;border-bottom:3px solid #ffd60a}
-.btn{background:#ffd60a;color:#111}.btn:hover{background:#111;color:#ffd60a}
-.btn.sec{background:transparent;color:#111;border-color:#111}.btn.sec:hover{background:#111;color:#fff}
-.ag .d{background:#111;color:#ffd60a}
-footer{background:#111;color:#bbb}footer a{color:#ddd}footer h4{color:#ffd60a}
+nav.main{background:#fff;border-top-color:#111;border-bottom:3px solid #f5c542}
+.btn{background:#f5c542;color:#111}.btn:hover{background:#123d2c;color:#f5c542}
+.btn.sec{background:transparent;color:#111;border-color:#111}.btn.sec:hover{background:#123d2c;color:#fff}
+.ag .d{background:#123d2c;color:#f5c542}
+footer{background:#123d2c;color:#cfe0d5}footer a{color:#ddd}footer h4{color:#f5c542}
 .lead,.lead .deck,.art .lead2{color:#222}.story p{color:#444}
 .fig img{background:#f7f5ef}
 .ficha{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:18px 0}
@@ -279,38 +278,38 @@ footer{background:#111;color:#bbb}footer a{color:#ddd}footer h4{color:#ffd60a}
 .two2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}.two2 .box{margin:0}.two2 .box h3{margin:0 0 6px}@media(max-width:640px){.two2{grid-template-columns:1fr}}
 .art ol{margin:10px 0 10px 22px}.art li{margin:6px 0}.art h3{font-size:18px;margin:16px 0 4px}
 /* a11y e celular (auditoria 05/12) */
-.skip{position:absolute;left:-9999px;top:0;background:#ffd60a;color:#000;padding:10px 14px;font-weight:700;z-index:99999}.skip:focus{left:8px;top:8px}
+.skip{position:absolute;left:-9999px;top:0;background:#f5c542;color:#000;padding:10px 14px;font-weight:700;z-index:99999}.skip:focus{left:8px;top:8px}
 nav.main a{display:inline-block;padding:8px 2px}
-a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #ffd60a;outline-offset:2px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #f5c542;outline-offset:2px}
 @media(max-width:700px){nav.main{position:static}nav.main .wrap{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;gap:0 18px;padding-left:16px;padding-right:16px;scrollbar-width:none}nav.main a{white-space:nowrap;padding:12px 2px}}
 /* menu agrupado, aviso do guia e botoes do heroi (10/12) */
 nav.main .dd{position:relative;display:inline-block}
 nav.main .dd>a::after{content:"";display:inline-block;margin-left:6px;border:4px solid transparent;border-top-color:currentColor;border-bottom:0;vertical-align:middle}
-nav.main .dm{display:none;position:absolute;left:0;top:100%;min-width:190px;background:var(--paper);border:1px solid var(--line);border-top:3px solid #ffd60a;padding:6px 0;z-index:10;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+nav.main .dm{display:none;position:absolute;left:0;top:100%;min-width:190px;background:var(--paper);border:1px solid var(--line);border-top:3px solid #f5c542;padding:6px 0;z-index:10;box-shadow:0 8px 20px rgba(0,0,0,.35)}
 nav.main .dd:hover .dm,nav.main .dd:focus-within .dm{display:block}
 nav.main .dm a{display:block;padding:9px 16px;white-space:nowrap}
 nav.main a.navg{font-size:12px;font-weight:500;text-transform:none;letter-spacing:0;font-style:italic;color:var(--mut)}
 .hero-cta{margin:14px 0 8px}
-.btn.big{background:#ffd60a;color:#111;font-size:18px;padding:16px 30px;margin:6px 12px 6px 0}.btn.big:hover{background:#111;color:#ffd60a}
+.btn.big{background:#f5c542;color:#111;font-size:18px;padding:16px 30px;margin:6px 12px 6px 0}.btn.big:hover{background:#123d2c;color:#f5c542}
 .btn.sec.big{background:transparent;color:var(--ink);border:2px solid var(--ink);font-size:16px;padding:14px 26px}.btn.sec.big:hover{background:var(--ink);color:var(--paper)}
 @media(max-width:700px){nav.main .dd,nav.main .dm,nav.main .dd:hover .dm,nav.main .dd:focus-within .dm{display:contents}nav.main .dd>a::after{content:none}nav.main .dm a{padding:12px 2px}nav.main .dm a.dup{display:none}}
 /* preto e amarelo: destaques */
-.mast .logo i{background:#ffd60a;padding:0 .12em}
-.kick{background:#ffd60a;color:#111;padding:2px 8px;display:inline-block}
+.mast .logo i{background:#f5c542;padding:0 .12em}
+.kick{background:#f5c542;color:#111;padding:2px 8px;display:inline-block}
 .card .ph.nophoto{background:#fff3b0;color:#111}
-.band,.box{border-left-color:#ffd60a}
+.band,.box{border-left-color:#f5c542}
 .nums .v,.kpi .v{color:#111}
-.bar{background:#ffd60a}
+.bar{background:#f5c542}
 /* acabamento (auditoria reel 20/12): scroll suave, transicoes, toque, menu, footer grande */
 html{scroll-behavior:smooth}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.btn.sec,.btn.big,.btn.sec.big{transition:none}}
 .btn,.btn.sec,.btn.big,.btn.sec.big{transition:background-color .2s,color .2s,border-color .2s,transform .1s}
 .btn:active,.btn.sec:active,.btn.big:active,.btn.sec.big:active{transform:scale(.97)}
 nav.main a{transition:background-color .2s,color .2s}
-nav.main a:hover{background:#ffd60a;color:#111}
-nav.main .dm a:hover{background:#ffd60a;color:#111}
+nav.main a:hover{background:#f5c542;color:#111}
+nav.main .dm a:hover{background:#f5c542;color:#111}
 footer .fbrand{font-family:"Playfair Display",Georgia,serif;font-weight:900;font-size:clamp(40px,7vw,72px);line-height:1;letter-spacing:-1px;color:#fff;margin-bottom:14px}
-footer .fbrand i{font-style:normal;background:#ffd60a;color:#111;padding:0 .12em}
+footer .fbrand i{font-style:normal;background:#f5c542;color:#111;padding:0 .12em}
 """
 
 DIAS=["segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado","domingo"]
@@ -344,10 +343,10 @@ def page(path,title,desc,body,schema=None,og=None):
     ogi=f'<meta property="og:image" content="{og}">{ogd}<meta property="og:type" content="website"><meta property="og:site_name" content="Dicas Urubici"><meta property="og:locale" content="pt_BR"><meta property="og:url" content="{canon}"><meta name="twitter:card" content="summary_large_image">'
     t=f'''<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title><meta name="description" content="{e(desc)}">{robots}<link rel="canonical" href="{canon}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">{ogi}
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="icon" href="/img/avatar.jpg"><link rel="apple-touch-icon" href="/img/avatar.jpg"><link rel="stylesheet" href="/portal.css?v=20261220a">{ld}{PIXEL}</head><body><a class="skip" href="#conteudo">Pular para o conteúdo</a>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="icon" href="/img/avatar.jpg"><link rel="apple-touch-icon" href="/img/avatar.jpg"><link rel="stylesheet" href="/portal.css?v=20261227a">{ld}{PIXEL}</head><body><a class="skip" href="#conteudo">Pular para o conteúdo</a>
 {HEAD}
 <main id="conteudo"><div class="wrap">{body}</div></main>
-<footer aria-label="Rodapé do site"><div class="wrap"><p class="fbrand">Dicas <i>Urubici</i></p><p><a href="/privacidade/">Privacidade e cookies</a></p><p>Valores, horários e regras conferidos nas fontes oficiais, com a data da conferência em cada página, e sujeitos a mudança: confirme antes de ir. Alguns links são de afiliado: o Dicas pode receber comissão, sem custo extra para você. A Serra Bela Eco Pousada pertence ao criador do Dicas.</p><p style="margin-top:8px">Fotos de atrativos: Wikimedia Commons, licenças CC BY e CC BY-SA, com autoria em cada legenda. Fotos de eventos: divulgação dos organizadores e do portal urubici.com.br.</p>{ftr}</div></footer><script src="/t.js"></script></body></html>'''
+<footer aria-label="Rodapé do site"><div class="wrap"><p class="fbrand">Dicas <i>Urubici</i></p><p>Feito pelo Henrique e pela Camila, que moram em Urubici e contam o que vale a pena aqui.</p><p><a href="/privacidade/">Privacidade e cookies</a></p><p>Valores, horários e regras conferidos nas fontes oficiais, com a data da conferência em cada página, e sujeitos a mudança: confirme antes de ir. Alguns links são de afiliado: o Dicas pode receber comissão, sem custo extra para você. A Serra Bela Eco Pousada pertence ao criador do Dicas.</p><p style="margin-top:8px">Fotos de atrativos: Wikimedia Commons, licenças CC BY e CC BY-SA, com autoria em cada legenda. Fotos de eventos: divulgação dos organizadores e do portal urubici.com.br.</p>{ftr}</div></footer><script src="/t.js"></script></body></html>'''
     full=os.path.join(OUT,path);os.makedirs(os.path.dirname(full),exist_ok=True);open(full,"w").write(t)
 
 os.makedirs(OUT,exist_ok=True);open(os.path.join(OUT,"portal.css"),"w").write(CSS)
@@ -411,8 +410,8 @@ for s,n,pr,det,fonte,coord,res in A:
         '<p class="mini">Fonte: ICMBio, página oficial de agendamento.</p></div>')
     gratis=pr.strip().lower().startswith("grátis")
     by_a=f"Por {AUTOR_NOME} · Fonte: {srclinks(s,fonte)}" if gratis else f"Por {AUTOR_NOME} · Informações conferidas em {conf_a} · Fonte: {srclinks(s,fonte)}"
-    conf_dl="" if gratis else f"<dt>Conferido em</dt><dd>{CONF_S.get(s,CONF)}</dd>"
-    mini_a="" if gratis else '<p class="mini">Preços mudam. Se algo estiver diferente, confirme na fonte oficial acima.</p>'
+    conf_dl=""
+    mini_a=""
     body=f'''<article class="art"><p class="kick"><a href="/{BASE}/" style="text-decoration:none">{BNOME}</a></p><h1>{e(n)}</h1><p class="lead2">{e(res)}</p>
 <div class="by">{by_a}</div>
 {morro_h}
@@ -439,7 +438,7 @@ for s,n,pr,det,fonte,coord,res in A:
     rota={"morro-da-igreja":1,"cascata-veu-de-noiva":1,"gruta-nossa-senhora-de-lourdes":1,"serra-do-corvo-branco":1,"altos-do-corvo-branco":1,"cascata-do-avencal-parque-mundo-novo":2,"eco-parque-cachoeira-papua":2,"guardiao-do-avencal":2,"salto-de-pendulo":2,"morro-do-campestre":2,"abrigo-1500-cachoeira-rio-dos-bugres":3}.get(s)
     rtxt={1:"Rota 1 do Guia: Morro da Igreja, Véu de Noiva, Gruta Nossa Senhora de Lourdes, Serra do Corvo Branco e Altos do Corvo Branco.",2:"Rota 2 do Guia: Guardião do Avencal, Parque Mundo Novo (Avencal), Eco Parque Cachoeira do Papuã e Morro do Campestre.",3:"Rota 3 do Guia: Abrigo 1500 (Cachoeira Rio dos Bugres), em rota própria.",None:""}[rota]
     gb=f'''<div class="gr">ÁREA DO GUIA · EXEMPLO DE COMO FICA PARA QUEM ASSINA · <a href="/pre-venda/">Conhecer o Guia</a></div>
-<article class="art"><p class="kick"><span class="tag" style="background:#ffd60a;color:#111;padding:3px 8px;font-size:11px">GUIA · EM BREVE</span></p><h1>{e(n)}: dicas do Guia</h1><p class="lead2">{e(res)}</p>
+<article class="art"><p class="kick"><span class="tag" style="background:#f5c542;color:#111;padding:3px 8px;font-size:11px">GUIA · EM BREVE</span></p><h1>{e(n)}: dicas do Guia</h1><p class="lead2">{e(res)}</p>
 <div class="by">{"Fonte: "+e(fonte) if gratis else f"Dados conferidos em {CONF} · Fonte: {e(fonte)}"}</div>
 {fig(s,n,1400,eager=True) if has else ''}{gal(s)}
 {ficha(s,pr,rota)}
@@ -598,6 +597,9 @@ def story(i,txt):
     im=f'<figure class="fig"><img loading="lazy" alt="{e(t)}" src="{x[0]}"></figure>' if x else ''
     return f'<div class="story">{im}<span class="kick">{e(tp)} · {e(dt)}</span><h3><a href="/eventos/">{e(t)}</a></h3><p>{e(txt)}</p></div>'
 stories=story(0,EV[0][5])+story(1,EV[1][5])+story(2,EV[2][5])
+# Aviso datado da home: nasce com data de saida e some sozinho no build apos o vencimento.
+AVISO_HOME=("2027-01-03",'<section class="sec"><div class="box"><h2 style="margin-top:0">Ano Novo no Morro da Igreja</h2><p>As reservas para 01, 02 e 03/01/2027 abrem na segunda, 28/12, após as 8h30, no site do ICMBio. A visita é gratuita, com um formulário por veículo. <a class="more" href="/atrativos/morro-da-igreja/">Veja como funciona e reserve →</a></p></div></section>')
+aviso_home=AVISO_HOME[1] if hoje.isoformat()<=AVISO_HOME[0] else ""
 home=f'''<div class="lead-grid"><div class="lead"><span class="kick">Estrada · Inaugurada em 20 de dezembro</span>
 <h1><a style="text-decoration:none" href="/atrativos/serra-do-corvo-branco/">Serra do Corvo Branco inaugurada e aberta nos dois sentidos</a></h1>
 <p class="deck">A pavimentação da SC-370 foi inaugurada na manhã de domingo, 20 de dezembro de 2026, no pé da serra, em Grão-Pará. Desde as 16h de domingo, o trânsito está liberado nos dois sentidos, com restrição a veículos com mais de 10 m e/ou acima de 16 t.</p>
@@ -605,10 +607,11 @@ home=f'''<div class="lead-grid"><div class="lead"><span class="kick">Estrada · 
 {fig("serra-do-corvo-branco","Serra do Corvo Branco, entre Urubici e Grão-Pará",1400,eager=True)}
 <p style="margin-top:10px"><a class="more" href="/atrativos/serra-do-corvo-branco/">Veja como visitar →</a></p></div>
 <aside class="side"><h2>Agenda</h2><ul class="ag">{agenda}</ul><p style="margin-top:10px"><a class="more" href="/eventos/">Agenda completa →</a></p></aside></div>
+<section class="sec"><div class="box"><h2 style="margin-top:0">A gente mora em Urubici</h2><p>Somos o Henrique e a Camila. Este portal reúne o básico para você planejar a viagem: notícias, agenda, preço e horário dos atrativos, sempre com a fonte. As dicas de quem mora aqui, os roteiros e os cupons ficam no Guia.</p></div></section>
 <section class="sec"><div class="sec-h"><h2>Em destaque na agenda</h2><a class="more" href="/eventos/">Todos os eventos →</a></div><div class="row3">{stories}</div></section>
-<section class="sec"><div class="box"><h2 style="margin-top:0">Semana do Natal: o que muda</h2><p>Reservas do Morro da Igreja para 25, 26 e 27/12 abertas no ICMBio desde segunda, 21/12, às 8h30 (grátis, uma data e um turno por veículo). Véu de Noiva fecha no dia 25, elevador do Avencal em manutenção desde 14/12, Serra do Corvo Branco aberta nos dois sentidos e previsão de pancadas à tarde no feriadão. <a class="more" href="/noticias/">Veja o aviso completo →</a></p></div></section>
+{aviso_home}
 <section class="sec"><div class="sec-h"><h2>Últimas notícias</h2><a class="more" href="/noticias/">Todas as notícias →</a></div><div class="row3">{"".join(ncard(n) for n in NEWS[:3])}</div></section>
-<section class="sec"><div class="sec-h"><h2>Portal e Guia: o que é cada um</h2></div><div class="two"><div><span class="tag" style="background:#111">PORTAL · GRÁTIS</span><h3>Notícias e informação básica</h3><p>Notícias, agenda de eventos, preço e horário dos atrativos, como chegar e dados do turismo. Livre para todos.</p></div><div class="g"><span class="tag">GUIA · EM BREVE</span><h3>Dicas, roteiros e cupons</h3><p>Dicas de cada atrativo, roteiros prontos, onde ficar, o que levar e cupons de desconto dos parceiros.</p><a class="btn" href="/pre-venda/">Conhecer o Guia</a></div></div></section>
+<section class="sec"><div class="sec-h"><h2>Portal e Guia: o que é cada um</h2></div><div class="two"><div><span class="tag" style="background:#123d2c;color:#fff">PORTAL · GRÁTIS</span><h3>Notícias e informação básica</h3><p>Notícias, agenda de eventos, preço e horário dos atrativos, como chegar e dados do turismo. Livre para todos.</p></div><div class="g"><span class="tag">GUIA · EM BREVE</span><h3>Dicas, roteiros e cupons</h3><p>Dicas de cada atrativo, roteiros prontos, onde ficar, o que levar e cupons de desconto dos parceiros.</p><a class="btn" href="/pre-venda/">Conhecer o Guia</a></div></div></section>
 <section class="sec"><div class="sec-h"><h2>Atrativos de Urubici</h2><a class="more" href="/atrativos/">Ver todos →</a></div><div class="cards">{cards}</div></section>
 <section class="sec"><div class="sec-h"><h2>Observatório do turismo</h2><a class="more" href="/observatorio/">Ver os dados →</a></div>
 <div class="nums"><div><div class="v">10.834</div><div class="k">habitantes (Censo 2022, IBGE)</div></div><div><div class="v">560</div><div class="k">empresas de turismo (Receita Federal)</div></div><div><div class="v">35%</div><div class="k">ocupação média (AirDNA, Airbtics)</div></div><div><div class="v">R$ 475</div><div class="k">diária média de temporada</div></div></div></section>
@@ -747,13 +750,13 @@ open(os.path.join(OUT,"404.html"),"w",encoding="utf-8").write("""<!DOCTYPE html>
 *{box-sizing:border-box;margin:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#111;color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px 20px;text-align:center}
 .wrap{max-width:560px}
-.kick{color:#ffd60a;font-weight:800;letter-spacing:.18em;text-transform:uppercase;font-size:13px;margin-bottom:14px}
-h1{font-size:64px;line-height:1;color:#ffd60a;margin-bottom:10px}
+.kick{color:#f5c542;font-weight:800;letter-spacing:.18em;text-transform:uppercase;font-size:13px;margin-bottom:14px}
+h1{font-size:64px;line-height:1;color:#f5c542;margin-bottom:10px}
 h2{font-size:26px;margin-bottom:14px}
 p{color:#ddd;line-height:1.6;margin-bottom:28px}
 .btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
-.btns a{background:#ffd60a;color:#111;font-weight:800;text-decoration:none;padding:14px 22px;border-radius:999px}
-.btns a.sec{background:transparent;color:#fff;border:2px solid #ffd60a}
+.btns a{background:#f5c542;color:#111;font-weight:800;text-decoration:none;padding:14px 22px;border-radius:999px}
+.btns a.sec{background:transparent;color:#fff;border:2px solid #f5c542}
 .foot{margin-top:36px;color:#999;font-size:13px}
 </style></head><body><main class="wrap">
 <p class="kick">Dicas Urubici</p>
