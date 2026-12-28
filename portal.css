@@ -106,3 +106,9 @@ nav.main a:hover{background:#f5c542;color:#111}
 nav.main .dm a:hover{background:#f5c542;color:#111}
 footer .fbrand{font-family:"Playfair Display",Georgia,serif;font-weight:900;font-size:clamp(40px,7vw,72px);line-height:1;letter-spacing:-1px;color:#fff;margin-bottom:14px}
 footer .fbrand i{font-style:normal;background:#f5c542;color:#111;padding:0 .12em}
+/* rodada 3: animacao leve de entrada, sem pesar no celular */
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+main .sec,main .lead-grid,main .art>*{animation:fadeUp .45s ease both}
+.lead .fig{overflow:hidden}.lead .fig img{animation:heroZoom 14s ease-in-out infinite alternate}
+@keyframes heroZoom{from{transform:scale(1)}to{transform:scale(1.05)}}
+@media(prefers-reduced-motion:reduce){main .sec,main .lead-grid,main .art>*,.lead .fig img{animation:none}}
