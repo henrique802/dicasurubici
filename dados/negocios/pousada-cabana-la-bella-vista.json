@@ -17,12 +17,17 @@
  },
  "ficha": {},
  "fontes": {
-  "site": "",
+  "site": "https://cabanalabellavista.com.br",
   "instagram": "https://www.instagram.com/cabanalabellavista/",
   "facebook": "",
   "google_maps": "https://www.google.com/maps/place/?q=place_id:ChIJa58CfhBBIJURmHRt63Yomuk",
   "google_meu_negocio": ""
  },
- "mudancas": [],
- "conferido": "02/12/2026"
+ "mudancas": [
+  {
+   "data": "28/12/2026",
+   "texto": "Site oficial registrado."
+  }
+ ],
+ "conferido": "28/12/2026"
 }

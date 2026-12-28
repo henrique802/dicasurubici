@@ -95,7 +95,7 @@ def faq_atrativo(s,n,pr,fonte,coord,conf):
         pet="Não pode levar pets nem drones."
         agend="Sim. A reserva é obrigatória e só pelo site do ICMBio: um formulário por veículo, uma data e um turno (manhã ou tarde). Telefone e WhatsApp não reservam."
     if s=="serra-do-corvo-branco":
-        agend="Não. É rodovia estadual (SC-370): é só passar, respeitando a restrição a veículos com mais de 10 m e/ou acima de 16 t."
+        agend="Não. É rodovia estadual (SC-370): é só passar, respeitando a restrição a veículos com mais de 10 m, acima de 16 t e, segundo a PMRv, mais de 4 m de altura."
         pet=""
     q=[(f"Quanto custa entrar em {n}?",preco),
        (f"Qual o horário de {n}?","Sem horário: é estrada aberta nos dois sentidos. Perto das 12h a luz entra na fenda; depois das 15h ela fica na sombra." if s=="serra-do-corvo-branco" else " ".join(x for x in (hor,exc(s)) if x)),
@@ -622,7 +622,7 @@ AVISO_HOME=("2027-01-03",'<section class="sec"><div class="box"><h2 style="margi
 aviso_home=AVISO_HOME[1] if hoje.isoformat()<=AVISO_HOME[0] else ""
 home=f'''<div class="lead-grid"><div class="lead"><span class="kick">Estrada · Inaugurada em 20 de dezembro</span>
 <h1><a style="text-decoration:none" href="/atrativos/serra-do-corvo-branco/">Serra do Corvo Branco inaugurada e aberta nos dois sentidos</a></h1>
-<p class="deck">A gente esperou anos por essa estrada pavimentada e acompanhou a inauguração de perto, no domingo, 20 de dezembro, no pé da serra, em Grão-Pará. Agora dá para subir e descer nos dois sentidos, com restrição só a veículos com mais de 10 m e/ou acima de 16 t. Na prática: o caminho entre Urubici e o litoral ficou outro.</p>
+<p class="deck">A gente esperou anos por essa estrada pavimentada e acompanhou a inauguração de perto, no domingo, 20 de dezembro, no pé da serra, em Grão-Pará. Agora dá para subir e descer nos dois sentidos, com restrição a veículos com mais de 10 m, acima de 16 t e, segundo a PMRv, mais de 4 m de altura. Na prática: o caminho entre Urubici e o litoral ficou outro.</p>
 <p class="hero-cta"><a class="btn big" href="#planeje">Planejar minha viagem</a><a class="btn sec big" href="/onde-ficar/">Onde ficar</a></p>
 {fig("serra-do-corvo-branco","Serra do Corvo Branco, entre Urubici e Grão-Pará",1400,eager=True)}
 <p style="margin-top:10px"><a class="more" href="/atrativos/serra-do-corvo-branco/">Veja como visitar →</a></p></div>
@@ -646,7 +646,7 @@ page("index.html","Dicas Urubici: atrativos, agenda e turismo na Serra Catarinen
 
 page("noticias/index.html","Notícias de Urubici: turismo, obras e eventos | Dicas Urubici","Últimas notícias de Urubici com fonte e data: turismo, obras, estrada e eventos.",
 f'<p class="kick">Notícias</p><h1 class="pg">Notícias de Urubici</h1><p class="lead">Resumos do que importa para quem vai visitar, com link para a fonte original. Por {AUTOR_NOME} · Atualizado em {lm("noticias/")}.</p>'
-f'<div class="box"><h2>Serra do Corvo Branco</h2><p>A pavimentação da SC-370 foi inaugurada no domingo, 20 de dezembro de 2026, e a serra está aberta nos dois sentidos desde as 16h de domingo, com restrição a veículos com mais de 10 m e/ou acima de 16 t.</p><a class="more" href="/atrativos/serra-do-corvo-branco/">Veja como visitar →</a></div>'
+f'<div class="box"><h2>Serra do Corvo Branco</h2><p>A pavimentação da SC-370 foi inaugurada no domingo, 20 de dezembro de 2026, e a serra está aberta nos dois sentidos desde as 16h de domingo, com restrição a veículos com mais de 10 m, acima de 16 t e, segundo a PMRv, mais de 4 m de altura.</p><a class="more" href="/atrativos/serra-do-corvo-branco/">Veja como visitar →</a></div>'
 f'<div class="sec"><div class="row3">{"".join(ncard(n) for n in NEWS)}</div></div>',
 [{"@type":"Article","@id":SITE+"/noticias/#n"+str(i),"headline":n[2],"description":n[3],"datePublished":iso(n[0]),"dateModified":iso("14/12/2026" if n[2].startswith("Show da reabertura") else n[0]),"inLanguage":"pt-BR","author":AUTOR,"publisher":{"@id":ORG_ID},"isBasedOn":n[5],**({"image":n[6]} if n[6] else {})} for i,n in enumerate(NEWS)])
 urls.append("noticias/")
@@ -661,7 +661,7 @@ cb=f'''<article class="art"><p class="kick">Planeje</p><h1>Como chegar a Urubici
 <table class="tbl" style="width:100%;border-collapse:collapse;margin:10px 0"><tr><th style="text-align:left">De</th><th style="text-align:left">Distância</th><th style="text-align:left">Tempo</th><th style="text-align:left">Caminho</th></tr>{rows}</table>
 <p class="mini">Fonte: rotas calculadas em mapa online em 29/11/2026. O caminho citado para Florianópolis vem do guia Hotéis e Pousadas Brasil; confira no GPS antes de sair.</p>
 <h2>De avião</h2><p>O aeroporto de Florianópolis (FLN) é o que tem mais voos para quem vem de longe. De lá são cerca de 3 horas de carro até Urubici, com aluguel de carro no aeroporto.</p>
-<h2>Dicas de estrada</h2><ul><li>Na serra há curvas, neblina e chuva: saia com tempo e abasteça antes de subir.</li><li>A Serra do Corvo Branco (SC-370) foi inaugurada em 20/12/2026 e está aberta nos dois sentidos, com restrição a veículos com mais de 10 m e/ou acima de 16 t: <a href="/atrativos/serra-do-corvo-branco/">veja a situação</a>.</li><li>O sinal de celular falha em trechos: baixe o mapa offline e <a href="/sem-sinal/">ative o Vivo Satélite</a> antes de sair.</li></ul>
+<h2>Dicas de estrada</h2><ul><li>Na serra há curvas, neblina e chuva: saia com tempo e abasteça antes de subir.</li><li>A Serra do Corvo Branco (SC-370) foi inaugurada em 20/12/2026 e está aberta nos dois sentidos, com restrição a veículos com mais de 10 m, acima de 16 t e, segundo a PMRv, mais de 4 m de altura: <a href="/atrativos/serra-do-corvo-branco/">veja a situação</a>.</li><li>O sinal de celular falha em trechos: baixe o mapa offline e <a href="/sem-sinal/">ative o Vivo Satélite</a> antes de sair.</li></ul>
 <div class="box"><h2>Já sabe quando vem?</h2><p>Veja onde ficar e monte o roteiro.</p><a class="more" href="/pre-venda/">Onde ficar →</a> &nbsp; <a class="more" href="/pre-venda/">Roteiro →</a></div>{fc_h}</article>'''
 page("como-chegar/index.html","Como chegar a Urubici: distância e tempo de carro | Dicas Urubici","Distância e tempo de carro de Florianópolis, Lages, Porto Alegre e Curitiba até Urubici, com dicas de estrada.",cb,fc_n)
 urls.append("como-chegar/")
@@ -726,10 +726,10 @@ cq=f'''<article class="art"><p class="kick">Planeje</p><h1>Com quem ir a Urubici
 <p>Quem viaja com 60 anos ou mais encontra desconto em alguns atrativos e pode montar um dia sem pressa. Confirme a idade mínima do desconto, porque cada atrativo define a sua.</p>
 <ul>
 <li><b>{_al("cascata-veu-de-noiva","Véu de Noiva")}:</b> a partir de R$ 20 (bilheteria on-line do parque, conferido em 06/12/2026; o valor de cada tipo de ingresso aparece ao escolher a data). Estacionamento grátis e primeira queda a 150 m.</li>
-<li><b>{_al("cascata-do-avencal-parque-mundo-novo","Cascata do Avencal (Parque Mundo Novo)")}:</b> idoso paga R$ 30 (entrada R$ 60). O elevador panorâmico de 100 m custa R$ 75 à parte.</li>
+<li><b>{_al("cascata-do-avencal-parque-mundo-novo","Cascata do Avencal (Parque Mundo Novo)")}:</b> idoso paga R$ 30 (entrada R$ 60). As vendas do elevador panorâmico estão temporariamente suspensas.</li>
 <li><b>{_al("eco-parque-cachoeira-papua","Eco Parque Cachoeira Papuã")}:</b> estacionamento grátis e acessibilidade informada pelo parque. Pergunte antes sobre o trecho que você quer fazer.</li>
 <li><b>{_al("gruta-nossa-senhora-de-lourdes","Gruta Nossa Senhora de Lourdes")}:</b> R$ 10 por pessoa, todos os dias das 8h às 17h30. Tem romaria em outubro.</li>
-<li><b>{_al("serra-do-corvo-branco","Serra do Corvo Branco")}:</b> dá para ver de carro, sem entrada. A pavimentação foi inaugurada em 20/12/2026 e a serra está aberta nos dois sentidos, com restrição a veículos com mais de 10 m e/ou acima de 16 t.</li>
+<li><b>{_al("serra-do-corvo-branco","Serra do Corvo Branco")}:</b> dá para ver de carro, sem entrada. A pavimentação foi inaugurada em 20/12/2026 e a serra está aberta nos dois sentidos, com restrição a veículos com mais de 10 m, acima de 16 t e, segundo a PMRv, mais de 4 m de altura.</li>
 <li><b>{_al("morro-da-igreja","Morro da Igreja")}:</b> a entrada é grátis, mas exige agendamento no ICMBio. A trilha até a Pedra Furada só vai com condutor do ICMBio.</li>
 <li><b><a href="/vinicolas/">Vinícolas</a>:</b> boa opção para a tarde. Várias só recebem com agendamento, então ligue antes e pergunte sobre o acesso e o piso.</li>
 </ul>
