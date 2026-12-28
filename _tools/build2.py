@@ -94,8 +94,11 @@ def faq_atrativo(s,n,pr,fonte,coord,conf):
     if s=="morro-da-igreja":
         pet="Não pode levar pets nem drones."
         agend="Sim. A reserva é obrigatória e só pelo site do ICMBio: um formulário por veículo, uma data e um turno (manhã ou tarde). Telefone e WhatsApp não reservam."
+    if s=="serra-do-corvo-branco":
+        agend="Não. É rodovia estadual (SC-370): é só passar, respeitando a restrição a veículos com mais de 10 m e/ou acima de 16 t."
+        pet=""
     q=[(f"Quanto custa entrar em {n}?",preco),
-       (f"Qual o horário de {n}?"," ".join(x for x in (hor,exc(s)) if x)),
+       (f"Qual o horário de {n}?","Sem horário: é estrada aberta nos dois sentidos. Perto das 12h a luz entra na fenda; depois das 15h ela fica na sombra." if s=="serra-do-corvo-branco" else " ".join(x for x in (hor,exc(s)) if x)),
        (f"Como chegar a {n}?",f"{n} fica em Urubici, SC. Use o botão Ver no Google Maps desta página para traçar a rota." if coord else ""),
        (f"Precisa agendar ou reservar para visitar {n}?",agend),
        (f"Pode levar pet em {n}?",pet)]
@@ -465,7 +468,8 @@ urls.append("atividades/")
 
 # ---------- gastronomia ----------
 def _rli(n,t):
-    d=RESTD.get(n)
+    ALIAS={"Restaurante Bodegão":"Bodegão da Serra – Restaurante • Adega • Empório","Sinhá":"Sinhá Catarina","Velho Oeste Steak Burguer":"Velho Oeste Steakburguer"}
+    d=RESTD.get(ALIAS.get(n,n))
     if not d: return f"<li><b>{e(n)}</b> <span class='mini'>({e(t)})</span></li>"
     b=d.get("basico",{}); f=d.get("fontes",{})
     ok=lambda v: v and v not in ("?","")
@@ -476,8 +480,8 @@ def _rli(n,t):
     lk=" · ".join(f'<a rel="noopener" target="_blank" href="{e(u)}">{k}</a>' for k,u in (("Site",f.get("site")),("Instagram",f.get("instagram")),("Facebook",f.get("facebook")),("Google Maps",f.get("google_maps"))) if u)
     return f"<li style='margin-bottom:12px'><b>{e(n)}</b> <span class='mini'>({e(t)})</span><br>{e(d['detalhes'])}<br><span class='mini'>{' · '.join(rows+([lk] if lk else []))}</span></li>"
 lis="".join(_rli(n,t) for n,t in R)
-gb=f'''<article class="art"><p class="kick">Onde comer</p><h1>Onde comer em Urubici com desconto</h1><p class="lead2">{len(R)} restaurantes e cafés de Urubici aceitam o Passaporte Catarinense do Gastronomia a Dois: você pede um prato e ganha outro, ou tem 50% em prato para duas pessoas, conforme a oferta de cada casa.</p>
-<div class="box"><h2>Cupom exclusivo do Dicas Urubici</h2><p>Use o cupom <b>dicasurubici</b> na compra do passaporte e ganhe <b>10% de desconto</b>.</p><p class="mini">Passaporte válido por 1 ano, em toda Santa Catarina. Compra pelo site do Gastronomia a Dois, uso no app.</p><a class="btn" rel="sponsored noopener" target="_blank" href="{GAD}">Comprar o passaporte</a></div>
+gb=f'''<article class="art"><p class="kick">Onde comer</p><h1>Onde comer em Urubici com desconto</h1><p class="lead2">A gente mora aqui e come nessas casas. São {len(R)} restaurantes e cafés de Urubici no Passaporte Catarinense do Gastronomia a Dois: você pede um prato e ganha outro, ou tem 50% no prato para duas pessoas, conforme a oferta de cada casa. Abaixo, o que cada uma serve, com horário e endereço conferidos.</p>
+<div class="box"><h2>Cupom exclusivo do Dicas Urubici</h2><p class="mini">#publi · somos embaixadores do Gastronomia a Dois</p><p>Use o cupom <b>dicasurubici</b> na compra do passaporte e ganhe <b>10% de desconto</b>.</p><p class="mini">Passaporte válido por 1 ano, em toda Santa Catarina. Compra pelo site do Gastronomia a Dois, uso no app.</p><a class="btn" rel="sponsored noopener" target="_blank" href="{GAD}">Comprar o passaporte</a></div>
 <h2>Restaurantes de Urubici no passaporte</h2><ul>{lis}</ul>
 <p class="mini">Lista conferida no site do Gastronomia a Dois em 29/11/2026. Horários e endereços conferidos em 01/12/2026 nos canais de cada casa (sites, Instagram, Facebook e TripAdvisor). Onde não aparece horário ou telefone, não achamos fonte confiável. As ofertas de cada casa mudam: veja no app antes de ir.</p>
 <div class="box"><h2>Monte seu roteiro com os restaurantes</h2><p>No roteiro personalizado, encaixamos almoço e jantar nos dias do passeio.</p><a class="more" href="/pre-venda/">Ver roteiro personalizado →</a></div></article>'''
@@ -547,9 +551,16 @@ def _pcard(d):
         import urllib.parse as _up
         link=AFIL+_up.quote("https://www.booking.com/hotel/br/"+BKSLUG[g]+".pt-br.html",safe="")
         bk=f'<p><a class="btn" rel="noopener sponsored" target="_blank" href="{link}">Ver no Booking</a> <span class="mini">link de afiliado</span></p>'
-    return f'<section class="box"><h2>{e(d["nome"])}</h2>{ph}<p>{e(d["detalhes"])}</p><dl>{rows}</dl>{bk}<p class="mini">Fonte: {e(d["fonte"])} · Conferido em {d.get("conferido","")}{(" · "+lk) if lk else ""}</p></section>'
+    det=d["detalhes"].lower(); tags=[]
+    if "pet" in det: tags.append("aceita pet")
+    if "casal" in det or "romântic" in det or "hidromassagem" in det or "ofurô" in det: tags.append("para casal")
+    if "centro" in det: tags.append("perto do centro")
+    if "grupo" in det or "família" in det or "familiar" in det: tags.append("para família/grupo")
+    if "café da manhã" in det: tags.append("com café da manhã")
+    cur=f'<p class="mini"><b>Para quem:</b> {", ".join(tags[:3])}.</p>' if tags else ""
+    return f'<section class="box"><h2>{e(d["nome"])}</h2>{ph}{cur}<p>{e(d["detalhes"])}</p><dl>{rows}</dl>{bk}<p class="mini">Fonte: {e(d["fonte"])}{(" · "+lk) if lk else ""}</p></section>'
 _pl="".join(_pcard(d) for d in sorted(POUS,key=lambda x:x["nome"]))
-ob=f'''<article class="art"><p class="kick">Hospedagem</p><h1>Onde ficar em Urubici: pousadas, cabanas e chalés</h1><p class="lead2">As {len(POUS)} pousadas do Núcleo de Pousadas da ACIUR, em ordem aleatória a cada visita, com endereço, telefone e links. Descrições conferidas nos sites e Instagrams das próprias pousadas. Preços e disponibilidade: consulte cada uma. Os botões \"Ver no Booking\" são links de afiliado: você paga o mesmo e o Dicas Urubici recebe uma pequena comissão. A Serra Bela Eco Pousada pertence ao criador do Dicas Urubici.</p><div class="pgrid" id="pgrid">{_pl}</div>
+ob=f'''<article class="art"><p class="kick">Hospedagem</p><h1>Onde ficar em Urubici: pousadas, cabanas e chalés</h1><p class="lead2">A gente mora em Urubici e conhece essas pousadas de perto. São as {len(POUS)} do Núcleo de Pousadas da ACIUR, em ordem aleatória a cada visita para ninguém ficar sempre por último, cada uma com uma linha de para quem ela serve. Preço e disponibilidade mudam com a data: consulte cada uma. Os botões \"Ver no Booking\" são links de afiliado: você paga o mesmo e o Dicas recebe uma pequena comissão. A Serra Bela Eco Pousada é do Henrique, criador do Dicas.</p><p class="mini">Descrições e contatos conferidos nos sites e Instagrams das próprias pousadas, última conferência em {_mx([d.get("conferido",CONF) for d in POUS])}.</p><div class="pgrid" id="pgrid">{_pl}</div>
 <script>(function(){{try{{var g=document.getElementById("pgrid"),a=[].slice.call(g.children);for(var i=a.length-1;i>0;i--){{var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}}a.forEach(function(c){{g.appendChild(c)}})}}catch(e){{}}}})()</script>
 <div class="box"><h2>Como escolher</h2><p>Casal: cabanas com hidromassagem e lareira. Família com crianças e pets: confirme a política da pousada. Grupo: veja a Estância Vó Ana. No inverno, pergunte sobre aquecimento no quarto.</p><a class="more" href="/pre-venda/">Ver roteiros do guia →</a></div></article>'''
 page("onde-ficar/index.html","Onde ficar em Urubici: pousadas, cabanas e chalés | Dicas Urubici","Pousadas, cabanas e chalés de Urubici com endereço, telefone e links: Condado, Pinha Pinhão, Serra Bela, Refúgio Serra e Flor, The Hill Farm e mais.",ob)
@@ -602,22 +613,22 @@ AVISO_HOME=("2027-01-03",'<section class="sec"><div class="box"><h2 style="margi
 aviso_home=AVISO_HOME[1] if hoje.isoformat()<=AVISO_HOME[0] else ""
 home=f'''<div class="lead-grid"><div class="lead"><span class="kick">Estrada · Inaugurada em 20 de dezembro</span>
 <h1><a style="text-decoration:none" href="/atrativos/serra-do-corvo-branco/">Serra do Corvo Branco inaugurada e aberta nos dois sentidos</a></h1>
-<p class="deck">A pavimentação da SC-370 foi inaugurada na manhã de domingo, 20 de dezembro de 2026, no pé da serra, em Grão-Pará. Desde as 16h de domingo, o trânsito está liberado nos dois sentidos, com restrição a veículos com mais de 10 m e/ou acima de 16 t.</p>
+<p class="deck">A gente esperou anos por essa estrada pavimentada e acompanhou a inauguração de perto, no domingo, 20 de dezembro, no pé da serra, em Grão-Pará. Agora dá para subir e descer nos dois sentidos, com restrição só a veículos com mais de 10 m e/ou acima de 16 t. Na prática: o caminho entre Urubici e o litoral ficou outro.</p>
 <p class="hero-cta"><a class="btn big" href="#planeje">Planejar minha viagem</a><a class="btn sec big" href="/onde-ficar/">Onde ficar</a></p>
 {fig("serra-do-corvo-branco","Serra do Corvo Branco, entre Urubici e Grão-Pará",1400,eager=True)}
 <p style="margin-top:10px"><a class="more" href="/atrativos/serra-do-corvo-branco/">Veja como visitar →</a></p></div>
 <aside class="side"><h2>Agenda</h2><ul class="ag">{agenda}</ul><p style="margin-top:10px"><a class="more" href="/eventos/">Agenda completa →</a></p></aside></div>
-<section class="sec"><div class="box"><h2 style="margin-top:0">A gente mora em Urubici</h2><p>Somos o Henrique e a Camila. Este portal reúne o básico para você planejar a viagem: notícias, agenda, preço e horário dos atrativos, sempre com a fonte. As dicas de quem mora aqui, os roteiros e os cupons ficam no Guia.</p></div></section>
+<section class="sec"><div class="box"><h2 style="margin-top:0">A gente mora em Urubici</h2><p>Somos o Henrique e a Camila. A gente conta aqui o que vale a pena na cidade onde mora: notícia com fonte, agenda, preço e horário dos atrativos, sem enrolação. O básico fica aberto para todo mundo; as dicas de quem conhece, os roteiros e os cupons ficam no Guia.</p><!-- foto do casal: aguardando arquivo original do Henrique/Camila --></div></section>
 <section class="sec"><div class="sec-h"><h2>Em destaque na agenda</h2><a class="more" href="/eventos/">Todos os eventos →</a></div><div class="row3">{stories}</div></section>
 {aviso_home}
 <section class="sec"><div class="sec-h"><h2>Últimas notícias</h2><a class="more" href="/noticias/">Todas as notícias →</a></div><div class="row3">{"".join(ncard(n) for n in NEWS[:3])}</div></section>
 <section class="sec"><div class="sec-h"><h2>Portal e Guia: o que é cada um</h2></div><div class="two"><div><span class="tag" style="background:#123d2c;color:#fff">PORTAL · GRÁTIS</span><h3>Notícias e informação básica</h3><p>Notícias, agenda de eventos, preço e horário dos atrativos, como chegar e dados do turismo. Livre para todos.</p></div><div class="g"><span class="tag">GUIA · EM BREVE</span><h3>Dicas, roteiros e cupons</h3><p>Dicas de cada atrativo, roteiros prontos, onde ficar, o que levar e cupons de desconto dos parceiros.</p><a class="btn" href="/pre-venda/">Conhecer o Guia</a></div></div></section>
 <section class="sec"><div class="sec-h"><h2>Atrativos de Urubici</h2><a class="more" href="/atrativos/">Ver todos →</a></div><div class="cards">{cards}</div></section>
 <section class="sec"><div class="sec-h"><h2>Observatório do turismo</h2><a class="more" href="/observatorio/">Ver os dados →</a></div>
-<div class="nums"><div><div class="v">10.834</div><div class="k">habitantes (Censo 2022, IBGE)</div></div><div><div class="v">560</div><div class="k">empresas de turismo (Receita Federal)</div></div><div><div class="v">35%</div><div class="k">ocupação média (AirDNA, Airbtics)</div></div><div><div class="v">R$ 475</div><div class="k">diária média de temporada</div></div></div></section>
+<div class="nums"><div><div class="v">10.834</div><div class="k">habitantes (Censo 2022, IBGE)</div></div><div><div class="v">560</div><div class="k">empresas de turismo (Receita Federal)</div></div><div><div class="v">35%</div><div class="k">ocupação média das hospedagens de temporada (AirDNA, Airbtics)</div></div><div><div class="v">R$ 475</div><div class="k">diária média de temporada, estimativa de mercado</div></div></div><p class="mini" style="margin-top:8px">Cidade pequena, turismo grande: é por isso que fim de semana de evento lota. Fontes e datas no Observatório.</p></section>
 <section class="sec two"><div class="band"><span class="kick">Onde comer</span><h3>{len(R)} restaurantes de Urubici no Passaporte Gastronomia a Dois</h3><p>Peça um prato e ganhe outro. Com o cupom <b>dicasurubici</b> o passaporte sai com 10% de desconto.</p><p style="margin-top:8px"><a class="more" href="/gastronomia/">Ver restaurantes →</a></p></div>
 <div class="band" id="planeje" style="background:var(--soft);border-color:var(--ink)"><span class="kick">Planeje a viagem</span><h3>Onde ficar, o que levar e roteiro</h3><p>Pousadas da cidade, lista do que levar para o frio da serra e um roteiro montado para os seus dias.</p><p style="margin-top:8px"><a class="more" href="/pre-venda/">Onde ficar →</a> &nbsp; <a class="more" href="/pre-venda/">Roteiro →</a></p></div></section>'''
-fh_h,fh_n=faq([("O que é o Dicas Urubici?","Portal gratuito com preço, horário e regras dos atrativos de Urubici (SC), agenda de eventos e dados do turismo, conferidos em fontes oficiais. Cada página mostra a fonte e a data da conferência."),
+fh_h,fh_n=faq([("O que é o Dicas Urubici?","É o portal do Henrique e da Camila, que moram em Urubici: notícia, agenda, preço e horário dos atrativos, sempre com a fonte. O básico é grátis; dicas e roteiros ficam no Guia."),
  ("Quais atrativos de Urubici têm entrada grátis?","Segundo as fontes conferidas: "+", ".join(a[1] for a in A if a[2].lower().startswith("grátis"))+". Confirme na página de cada um."),
  ("Como chegar a Urubici?","De carro, pela rota mais rápida: "+"; ".join(f"de {a}, {b} e {c}" for a,b,c,d in CH)+". Veja a página Como chegar.")])
 home+=f'<section class="sec"><div class="art">{fh_h}</div></section>'
