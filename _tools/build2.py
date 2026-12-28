@@ -111,7 +111,7 @@ PH={
 "morro-da-igreja":C("Pedra Furada Urubici.JPG","Daniel Delli","CC BY-SA 3.0"),
 "cascata-veu-de-noiva":{"d":"11iEMv9khmF9QDjwnu4VPW6kYjsh59w3y","a":"Jonathan / Agência Somah","l":""},
 "gruta-nossa-senhora-de-lourdes":C("Gruta Nossa Senhora de Lourdes Urubici.jpg","Rachmaninoff","CC BY-SA 4.0"),
-"serra-do-corvo-branco":{"u":"/img/serra-do-corvo-branco.jpg","a":"Leo Munhoz / SecomGOVSC (divulgação), dez/2026","l":"","site":"https://noticias.sc.gov.br/com-expectativa-de-grande-publico-inauguracao-da-pavimentacao-da-serra-do-corvo-branco-muda-para-espaco-mais-amplo-no-pe-da-serra/"},
+"serra-do-corvo-branco":{"u":"/img/serra-do-corvo-branco.jpg","a":"Thiago Kaue / SecomGOVSC (divulgação), dez/2026","l":"","site":"https://noticias.sc.gov.br/com-expectativa-de-grande-publico-inauguracao-da-pavimentacao-da-serra-do-corvo-branco-muda-para-espaco-mais-amplo-no-pe-da-serra/"},
 "igreja-matriz":C("Urubici Igreja.jpg","Lionel Baur","CC BY-SA 3.0"),
 "altos-do-corvo-branco":{"u":"https://altoscorvobranco.com.br/wp-content/uploads/2025/05/IMG_9190-e1747617217340.jpg","a":"Altos do Corvo Branco (divulgação)","l":"","site":"https://altoscorvobranco.com.br/"},
 "cascata-do-avencal-parque-mundo-novo":C("Cachoeira do Avencal (15958653334).jpg","Otávio Nogueira","CC BY 2.0"),
