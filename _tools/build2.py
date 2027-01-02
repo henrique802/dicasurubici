@@ -97,12 +97,20 @@ def faq_atrativo(s,n,pr,fonte,coord,conf):
     if s=="serra-do-corvo-branco":
         agend="Não. É rodovia estadual (SC-370): é só passar, respeitando a restrição a veículos com mais de 10 m, acima de 16 t e, segundo a PMRv, mais de 4 m de altura."
         pet=""
-    q=[(f"Quanto custa entrar em {n}?","Confira o valor atual no site ou Instagram oficial do atrativo, no botão desta página. Preços mudam e a gente prefere não publicar valor incompleto."),
+    q=[(f"Quanto custa entrar em {n}?",(f"Entrada: {valor_ok(pr)} (verificado em {conf}). Confirme o valor atual na fonte oficial antes de ir." if valor_ok(pr) else "Confira o valor atual no site ou Instagram oficial do atrativo, no botão desta página. A gente só publica valor com fonte oficial conferida.")),
        (f"Qual o horário de {n}?","Sem horário: é estrada aberta nos dois sentidos. Perto das 12h a luz entra na fenda; depois das 15h ela fica na sombra." if s=="serra-do-corvo-branco" else " ".join(x for x in (hor,exc(s)) if x)),
        (f"Como chegar a {n}?",f"{n} fica em Urubici, SC. Use o botão Ver no Google Maps desta página para traçar a rota." if coord else ""),
        (f"Precisa agendar ou reservar para visitar {n}?",agend),
        (f"Pode levar pet em {n}?",pet)]
     return faq(q)
+
+
+def valor_ok(pr):
+    """Valor publicavel: so com fonte oficial conferida. Sem valor nao confirmado, antigo ou de agregador."""
+    x=pr.strip()
+    if not x: return ""
+    if re.search(r"não confirmado|não divulgado|não informad|em análise|agregador|reconferir|20(1\d|2[0-5])\b",x,re.I): return ""
+    return x
 
 # ---------- fotos (Wikimedia Commons, licencas livres; credito obrigatorio) ----------
 def C(f,autor,lic): return {"f":f,"a":autor,"l":lic}
@@ -428,7 +436,7 @@ for s,n,pr,det,fonte,coord,res in A:
 <div class="by">{by_a}</div>
 {morro_h}
 {fig(s,n,1400,eager=True) if has else ''}{gal(s)}
-<dl>{basic(s)}<dt>Fonte oficial</dt><dd>{srclinks(s,fonte)}</dd>{conf_dl}</dl>{MUDBOX(s)}
+<dl>{('<dt>Entrada</dt><dd>'+e(valor_ok(pr))+' · verificado em '+conf_a+'</dd>') if valor_ok(pr) else ''}{basic(s)}<dt>Fonte oficial</dt><dd>{srclinks(s,fonte)}</dd>{conf_dl}</dl>{MUDBOX(s)}
 <p>{ticket}<a class="btn sec" target="_blank" rel="noopener" href="{(FONTES.get(s) or {}).get('google_maps') if s=='morro-da-igreja' and (FONTES.get(s) or {}).get('google_maps') else gmaps(n)}">Ver no Google Maps</a></p>
 {faq_h}
 {LOCK(s,n)}
@@ -439,7 +447,7 @@ for s,n,pr,det,fonte,coord,res in A:
     hor=dot(BASIC.get(s,{}).get("Horário",""))
     hor="" if hor.lower().startswith("em análise") else hor
     sa=[u for u in (FONTES.get(s,{}).get("site"),FONTES.get(s,{}).get("instagram")) if u]
-    ta={"@type":"TouristAttraction","@id":canon_a+"#attraction","name":n,"url":canon_a,"description":" ".join(x for x in (dot(res),f"Entrada: {dot(pr.strip().rstrip('.'))}",f"Horário: {hor}" if hor else "",exc(s)) if x),
+    ta={"@type":"TouristAttraction","@id":canon_a+"#attraction","name":n,"url":canon_a,"description":" ".join(x for x in (dot(res),(f"Entrada: {dot(valor_ok(pr))} (verificado em {conf_a})" if valor_ok(pr) else ""),f"Horário: {hor}" if hor else "",exc(s)) if x),
         **({"geo":{"@type":"GeoCoordinates","latitude":lat,"longitude":lon}} if lat else {}),
         "address":{"@type":"PostalAddress","addressLocality":"Urubici","addressRegion":"SC","addressCountry":"BR"},
         **({"isAccessibleForFree":True} if pr.lower().startswith("grátis") else {}),
@@ -461,7 +469,8 @@ for s,n,pr,det,fonte,coord,res in A:
     page(f"guia/{s}/index.html",f"{n}: dicas do Guia | Dicas Urubici",f"{n} em Urubici: exemplo da ficha do Guia Dicas Urubici, com regras, horário e encaixe no roteiro. Fonte: {fonte}.",gb)
     urls.append(f"guia/{s}/")
     ph=f'<span class="ph">{thumb(s,n)}</span>' if has else f'<span class="ph nophoto">{e(n[0])}</span>'
-    _c=f'<div class="card"><a href="/{BASE}/{s}/">{ph}<b>{e(n)}</b></a></div>'
+    _v=valor_ok(pr)
+    _c=f'<div class="card"><a href="/{BASE}/{s}/">{ph}<b>{e(n)}</b>'+(f'<span class="p">Entrada: {e(_v)} · verificado em {conf_a}</span>' if _v else '')+'</a></div>'
     if s in ATIV: cards_at+=_c
     else: cards+=_c
 
