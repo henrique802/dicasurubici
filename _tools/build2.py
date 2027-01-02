@@ -97,7 +97,7 @@ def faq_atrativo(s,n,pr,fonte,coord,conf):
     if s=="serra-do-corvo-branco":
         agend="Não. É rodovia estadual (SC-370): é só passar, respeitando a restrição a veículos com mais de 10 m, acima de 16 t e, segundo a PMRv, mais de 4 m de altura."
         pet=""
-    q=[(f"Quanto custa entrar em {n}?",preco),
+    q=[(f"Quanto custa entrar em {n}?","Confira o valor atual no site ou Instagram oficial do atrativo, no botão desta página. Preços mudam e a gente prefere não publicar valor incompleto."),
        (f"Qual o horário de {n}?","Sem horário: é estrada aberta nos dois sentidos. Perto das 12h a luz entra na fenda; depois das 15h ela fica na sombra." if s=="serra-do-corvo-branco" else " ".join(x for x in (hor,exc(s)) if x)),
        (f"Como chegar a {n}?",f"{n} fica em Urubici, SC. Use o botão Ver no Google Maps desta página para traçar a rota." if coord else ""),
        (f"Precisa agendar ou reservar para visitar {n}?",agend),
@@ -428,7 +428,7 @@ for s,n,pr,det,fonte,coord,res in A:
 <div class="by">{by_a}</div>
 {morro_h}
 {fig(s,n,1400,eager=True) if has else ''}{gal(s)}
-<dl><dt>Entrada</dt><dd>{e(pr)}</dd>{basic(s)}<dt>Fonte oficial</dt><dd>{srclinks(s,fonte)}</dd>{conf_dl}</dl>{MUDBOX(s)}
+<dl>{basic(s)}<dt>Fonte oficial</dt><dd>{srclinks(s,fonte)}</dd>{conf_dl}</dl>{MUDBOX(s)}
 <p>{ticket}<a class="btn sec" target="_blank" rel="noopener" href="{(FONTES.get(s) or {}).get('google_maps') if s=='morro-da-igreja' and (FONTES.get(s) or {}).get('google_maps') else gmaps(n)}">Ver no Google Maps</a></p>
 {faq_h}
 {LOCK(s,n)}
@@ -445,7 +445,7 @@ for s,n,pr,det,fonte,coord,res in A:
         **({"isAccessibleForFree":True} if pr.lower().startswith("grátis") else {}),
         **({"image":pu(s,1200)} if has else {}),**({"sameAs":sa} if sa else {})}
     sch=[ta]+([faq_n] if faq_n else [])
-    page(f"{BASE}/{s}/index.html",f"{n}: visita gratuita e horário | Dicas Urubici" if gratis else f"{n}: preço e horário | Dicas Urubici",f"{n} em Urubici: visita gratuita. Veja como funciona, regras e horário." if gratis else f"{n} em Urubici: entrada {pr}. Regras e horários conferidos em {CONF_S.get(s,CONF)}.",body,sch,pu(s,1200) if has else None)
+    page(f"{BASE}/{s}/index.html",f"{n}: visita gratuita e horário | Dicas Urubici" if gratis else f"{n}: horário e regras | Dicas Urubici",f"{n} em Urubici: visita gratuita. Veja como funciona, regras e horário." if gratis else f"{n} em Urubici: regras e horários conferidos em {CONF_S.get(s,CONF)}. Valor atual na fonte oficial.",body,sch,pu(s,1200) if has else None)
     urls.append(f"{BASE}/{s}/")
     rota={"morro-da-igreja":1,"cascata-veu-de-noiva":1,"gruta-nossa-senhora-de-lourdes":1,"serra-do-corvo-branco":1,"altos-do-corvo-branco":1,"cascata-do-avencal-parque-mundo-novo":2,"eco-parque-cachoeira-papua":2,"guardiao-do-avencal":2,"salto-de-pendulo":2,"morro-do-campestre":2,"abrigo-1500-cachoeira-rio-dos-bugres":3}.get(s)
     rtxt={1:"Rota 1 do Guia: Morro da Igreja, Véu de Noiva, Gruta Nossa Senhora de Lourdes, Serra do Corvo Branco e Altos do Corvo Branco.",2:"Rota 2 do Guia: Guardião do Avencal, Parque Mundo Novo (Avencal), Eco Parque Cachoeira do Papuã e Morro do Campestre.",3:"Rota 3 do Guia: Abrigo 1500 (Cachoeira Rio dos Bugres), em rota própria.",None:""}[rota]
@@ -461,15 +461,15 @@ for s,n,pr,det,fonte,coord,res in A:
     page(f"guia/{s}/index.html",f"{n}: dicas do Guia | Dicas Urubici",f"{n} em Urubici: exemplo da ficha do Guia Dicas Urubici, com regras, horário e encaixe no roteiro. Fonte: {fonte}.",gb)
     urls.append(f"guia/{s}/")
     ph=f'<span class="ph">{thumb(s,n)}</span>' if has else f'<span class="ph nophoto">{e(n[0])}</span>'
-    _c=f'<div class="card"><a href="/{BASE}/{s}/">{ph}<b>{e(n)}</b><span class="p">Entrada: {e(pr)}</span></a></div>'
+    _c=f'<div class="card"><a href="/{BASE}/{s}/">{ph}<b>{e(n)}</b></a></div>'
     if s in ATIV: cards_at+=_c
     else: cards+=_c
 
 _gr=[a[1] for a in A if a[2].lower().startswith("grátis")]
 fa_h,fa_n=faq([("Quais atrativos de Urubici têm entrada grátis?","Segundo as fontes conferidas, têm entrada grátis: "+", ".join(_gr)+". Confirme na página de cada um antes de ir." if _gr else ""),
  ("Como são conferidos o preço e o horário dos atrativos?","Cada página traz a fonte (site ou Instagram oficial do atrativo, Prefeitura, ICMBio ou Governo de SC) e a data da conferência. Preços mudam: confirme na fonte antes de ir.")])
-page("atrativos/index.html","Atrativos de Urubici: preços, horários e regras | Dicas Urubici","Os principais atrativos de Urubici com preço de entrada, horário e regras, conferidos nas fontes oficiais.",
-f'<p class="kick">Guia</p><h1 class="pg">Atrativos de Urubici</h1><p class="lead">Preço, horário e regras de cada atrativo, conferidos nas fontes oficiais, com a data em cada página.</p><div class="sec"><div class="cards">{cards}</div></div><div class="sec"><div class="art">{fa_h}</div></div>',fa_n)
+page("atrativos/index.html","Atrativos de Urubici: horários e regras | Dicas Urubici","Os principais atrativos de Urubici com horário e regras, conferidos nas fontes oficiais.",
+f'<p class="kick">Guia</p><h1 class="pg">Atrativos de Urubici</h1><p class="lead">Horário e regras de cada atrativo, conferidos nas fontes oficiais, com a data em cada página. Valor atual, só na fonte oficial de cada um.</p><div class="sec"><div class="cards">{cards}</div></div><div class="sec"><div class="art">{fa_h}</div></div>',fa_n)
 
 page("atividades/index.html","Atividades em Urubici: UTV, quadriciclo e tirolesa | Dicas Urubici","Passeios e atividades pagas em Urubici: UTV, quadriciclo, tirolesa, Salto de Pêndulo e Jardim Secreto, com preço, regras e contato.",
 f'<p class="kick">Guia</p><h1 class="pg">Atividades turísticas em Urubici</h1><p class="lead">Passeios e experiências com operador: UTV, quadriciclo, tirolesa, pêndulo e jardim. Preço e regras conferidos em {CONF}; o que não foi confirmado aparece como tal.</p><div class="sec"><div class="cards">{cards_at}</div></div>')
